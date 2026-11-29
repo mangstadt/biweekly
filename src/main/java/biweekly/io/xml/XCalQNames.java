@@ -33,10 +33,14 @@ import javax.xml.namespace.QName;
  * Contains the XML element names of some of the standard xCard elements.
  * @author Michael Angstadt
  */
-public interface XCalQNames {
-	QName ICALENDAR = new QName(XCAL_NS, "icalendar");
-	QName VCALENDAR = new QName(XCAL_NS, "vcalendar");
-	QName COMPONENTS = new QName(XCAL_NS, "components");
-	QName PROPERTIES = new QName(XCAL_NS, "properties");
-	QName PARAMETERS = new QName(XCAL_NS, "parameters");
+public final class XCalQNames {
+	public static final QName ICALENDAR = new QName(XCAL_NS, "icalendar");
+	public static final QName VCALENDAR = new QName(XCAL_NS, "vcalendar");
+	public static final QName COMPONENTS = new QName(XCAL_NS, "components");
+	public static final QName PROPERTIES = new QName(XCAL_NS, "properties");
+	public static final QName PARAMETERS = new QName(XCAL_NS, "parameters");
+
+	private XCalQNames() {
+		//hide
+	}
 }
