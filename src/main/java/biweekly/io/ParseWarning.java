@@ -188,7 +188,9 @@ public class ParseWarning {
 		 * @return this
 		 */
 		public Builder message(CannotParseException exception) {
-			return message(exception.getCode(), exception.getArgs());
+			code = exception.getCode();
+			message = exception.getMessage();
+			return this;
 		}
 
 		/**

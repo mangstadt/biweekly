@@ -1,5 +1,7 @@
 package biweekly.io;
 
+import java.io.Serializable;
+
 import biweekly.Messages;
 
 /*
@@ -34,16 +36,16 @@ import biweekly.Messages;
  * @author Michael Angstadt
  */
 public class CannotParseException extends RuntimeException {
-	private static final long serialVersionUID = 8299420302297241326L;
+	private static final long serialVersionUID = 4050306821446903242L;
 	private final Integer code;
-	private final Object[] args;
+	private final Serializable[] args;
 
 	/**
 	 * Creates a new "cannot parse" exception.
 	 * @param code the warning message code
 	 * @param args the warning message arguments
 	 */
-	public CannotParseException(int code, Object... args) {
+	public CannotParseException(int code, Serializable ... args) {
 		this.code = code;
 		this.args = args;
 	}
@@ -68,12 +70,12 @@ public class CannotParseException extends RuntimeException {
 	 * Gets the warning message arguments.
 	 * @return the message arguments
 	 */
-	public Object[] getArgs() {
+	public Serializable[] getArgs() {
 		return args;
 	}
 
 	@Override
 	public String getMessage() {
-		return Messages.INSTANCE.getParseMessage(code, args);
+		return Messages.INSTANCE.getParseMessage(code, (Object[]) args);
 	}
 }
