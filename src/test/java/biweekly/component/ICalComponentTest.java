@@ -441,7 +441,6 @@ class ICalComponentTest {
 		assertEquals(asList(), component.getExperimentalComponents("NAME"));
 	}
 
-	@SuppressWarnings("unchecked")
 	@Test
 	void checkRequiredCardinality() {
 		ICalComponentImpl component = new ICalComponentImpl();
@@ -456,7 +455,6 @@ class ICalComponentTest {
 		assertListSize(2, warnings);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Test
 	void checkOptionalCardinality() {
 		ICalComponentImpl component = new ICalComponentImpl();

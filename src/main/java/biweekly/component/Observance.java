@@ -372,7 +372,6 @@ public class Observance extends ICalComponent {
 		addProperty(exceptionDates);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	protected void validate(List<ICalComponent> components, ICalVersion version, List<ValidationWarning> warnings) {
 		if (version == ICalVersion.V1_0) {

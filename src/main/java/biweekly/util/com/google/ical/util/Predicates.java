@@ -77,6 +77,7 @@ public class Predicates {
 	 * @param <T> the input type
 	 * @return the resultant predicate
 	 */
+	@SafeVarargs
 	public static <T> Predicate<T> and(Predicate<? super T>... components) {
 		components = components.clone();
 		int n = components.length;
@@ -124,6 +125,7 @@ public class Predicates {
 	 * @param <T> the input type
 	 * @return the resultant predicate
 	 */
+	@SafeVarargs
 	public static <T> Predicate<T> or(Predicate<? super T>... components) {
 		components = components.clone();
 		int n = components.length;
@@ -193,6 +195,7 @@ public class Predicates {
 		private static final long serialVersionUID = 1022358602593297546L;
 		private final Predicate<? super T>[] components;
 
+		@SafeVarargs
 		private AndPredicate(Predicate<? super T>... components) {
 			this.components = components;
 		}
@@ -211,6 +214,7 @@ public class Predicates {
 		private static final long serialVersionUID = -7942366790698074803L;
 		private final Predicate<? super T>[] components;
 
+		@SafeVarargs
 		private OrPredicate(Predicate<? super T>... components) {
 			this.components = components;
 		}

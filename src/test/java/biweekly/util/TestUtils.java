@@ -152,6 +152,7 @@ public class TestUtils {
 	 * @param expectedElements the elements that are expected to be in the
 	 * collection (order does not matter)
 	 */
+	@SafeVarargs
 	public static <T> void assertCollectionContains(Collection<T> actual, T... expectedElements) {
 		assertEquals(expectedElements.length, actual.size());
 
@@ -290,6 +291,7 @@ public class TestUtils {
 		return new DefaultNodeMatcher(ElementSelectors.byName);
 	}
 
+	@SafeVarargs
 	public static <T> T[] each(T... values) {
 		return values;
 	}

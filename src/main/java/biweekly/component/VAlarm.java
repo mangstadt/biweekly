@@ -513,7 +513,6 @@ public class VAlarm extends ICalComponent {
 		setProperty(Trigger.class, trigger);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	protected void validate(List<ICalComponent> components, ICalVersion version, List<ValidationWarning> warnings) {
 		checkRequiredCardinality(warnings, Action.class, Trigger.class);
@@ -522,7 +521,6 @@ public class VAlarm extends ICalComponent {
 		validateTrigger(components, warnings);
 	}
 
-	@SuppressWarnings("unchecked")
 	private void validateAction(List<ValidationWarning> warnings) {
 		Action action = getAction();
 		if (action == null) {

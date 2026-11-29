@@ -1645,7 +1645,6 @@ public class VEvent extends ICalComponent {
 		return Google2445Utils.getDateIterator(this, timezone);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	protected void validate(List<ICalComponent> components, ICalVersion version, List<ValidationWarning> warnings) {
 		if (version != ICalVersion.V1_0) {

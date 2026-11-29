@@ -160,7 +160,6 @@ class JCalValueTest {
 		assertEquals(expected, actual);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Test
 	void asStructured() {
 		//@formatter:off
@@ -178,7 +177,6 @@ class JCalValueTest {
 		//@formatter:on
 	}
 
-	@SuppressWarnings("unchecked")
 	@Test
 	void asStructured_sub_array() {
 		//@formatter:off
@@ -207,7 +205,6 @@ class JCalValueTest {
 		//@formatter:on
 	}
 
-	@SuppressWarnings("unchecked")
 	@Test
 	void asStructured_single_value() {
 		JCalValue value = new JCalValue(new JsonValue("value1"));
@@ -226,7 +223,6 @@ class JCalValueTest {
 		assertEquals(Arrays.asList(), value.asStructured()); //JSON objects are ignored
 	}
 
-	@SuppressWarnings("unchecked")
 	@Test
 	void asStructured_null() {
 		JCalValue value = new JCalValue(JsonValue.nullValue());

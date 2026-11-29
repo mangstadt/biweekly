@@ -56,6 +56,7 @@ public class ListProperty<T> extends ICalProperty {
 	 * Creates a new list property.
 	 * @param values the values to initialize the property with
 	 */
+	@SafeVarargs
 	public ListProperty(T... values) {
 		this.values = new ArrayList<>(Arrays.asList(values));
 	}

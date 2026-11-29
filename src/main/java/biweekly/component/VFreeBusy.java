@@ -622,7 +622,6 @@ public class VFreeBusy extends ICalComponent {
 		setProperty(RequestStatus.class, requestStatus);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	protected void validate(List<ICalComponent> components, ICalVersion version, List<ValidationWarning> warnings) {
 		if (version == ICalVersion.V1_0) {

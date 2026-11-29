@@ -486,7 +486,8 @@ public abstract class ICalComponent {
 	 * @param warnings the list to add the warnings to
 	 * @param classes the properties to check
 	 */
-	protected void checkRequiredCardinality(List<ValidationWarning> warnings, Class<? extends ICalProperty>... classes) {
+	@SafeVarargs
+	protected final void checkRequiredCardinality(List<ValidationWarning> warnings, Class<? extends ICalProperty>... classes) {
 		for (Class<? extends ICalProperty> clazz : classes) {
 			List<? extends ICalProperty> props = getProperties(clazz);
 
@@ -508,7 +509,8 @@ public abstract class ICalComponent {
 	 * @param warnings the list to add the warnings to
 	 * @param classes the properties to check
 	 */
-	protected void checkOptionalCardinality(List<ValidationWarning> warnings, Class<? extends ICalProperty>... classes) {
+	@SafeVarargs
+	protected final void checkOptionalCardinality(List<ValidationWarning> warnings, Class<? extends ICalProperty>... classes) {
 		for (Class<? extends ICalProperty> clazz : classes) {
 			List<? extends ICalProperty> props = getProperties(clazz);
 

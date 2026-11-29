@@ -968,7 +968,6 @@ public class ICalendar extends ICalComponent {
 		return new ValidationWarnings(warnings);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	protected void validate(List<ICalComponent> components, ICalVersion version, List<ValidationWarning> warnings) {
 		if (version != ICalVersion.V1_0) {

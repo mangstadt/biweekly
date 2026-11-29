@@ -47,7 +47,6 @@ import biweekly.property.TimezoneId;
  * @author Michael Angstadt
  */
 public class TimezoneInfo {
-	@SuppressWarnings("serial")
 	private final Collection<TimezoneAssignment> assignments = new HashSet<TimezoneAssignment>() {
 		@Override
 		public boolean remove(Object assignment) {

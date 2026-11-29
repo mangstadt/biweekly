@@ -259,7 +259,6 @@ public class VTimezone extends ICalComponent {
 		addComponent(daylightSavingsTime);
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	protected void validate(List<ICalComponent> components, ICalVersion version, List<ValidationWarning> warnings) {
 		if (version == ICalVersion.V1_0) {
