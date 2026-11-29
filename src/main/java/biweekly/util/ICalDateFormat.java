@@ -112,8 +112,8 @@ public enum ICalDateFormat {
 		@Override
 		public DateFormat getDateFormat(TimeZone timezone) {
 			//always use the UTC timezone
-			timezone = TimeZone.getTimeZone("UTC");
-			return super.getDateFormat(timezone);
+			TimeZone utc = TimeZone.getTimeZone("UTC");
+			return super.getDateFormat(utc);
 		}
 	},
 	
@@ -125,8 +125,8 @@ public enum ICalDateFormat {
 		@Override
 		public DateFormat getDateFormat(TimeZone timezone) {
 			//always use the UTC timezone
-			timezone = TimeZone.getTimeZone("UTC");
-			return super.getDateFormat(timezone);
+			TimeZone utc = TimeZone.getTimeZone("UTC");
+			return super.getDateFormat(utc);
 		}
 	};
 	//@formatter:on
