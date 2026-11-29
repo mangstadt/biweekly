@@ -1,6 +1,7 @@
 package biweekly.property;
 
 import java.util.List;
+import java.util.Objects;
 
 import biweekly.parameter.Feature;
 
@@ -129,5 +130,23 @@ public class Conference extends ICalProperty {
 	@Override
 	public Conference copy() {
 		return new Conference(this);
+	}
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = super.hashCode();
+		result = prime * result + Objects.hash(text, uri);
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) return true;
+		if (obj == null) return false;
+		if (!super.equals(obj)) return false;
+		if (getClass() != obj.getClass()) return false;
+		Conference other = (Conference) obj;
+		return Objects.equals(text, other.text) && Objects.equals(uri, other.uri);
 	}
 }
