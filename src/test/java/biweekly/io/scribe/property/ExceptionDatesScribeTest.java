@@ -133,11 +133,11 @@ class ExceptionDatesScribeTest extends ScribeTest<ExceptionDates> {
 
 		//timezone tests
 		{
-			sensei.assertParseText("20141026T120000;20141026T140000").versions(V1_0).dataType(DATE_TIME).param("TZID", "id").run(dateTimeWithTimezone(false));
-			sensei.assertParseText("20141026T120000,20141026T140000").versions(V2_0_DEPRECATED, V2_0).dataType(DATE_TIME).param("TZID", "id").run(dateTimeWithTimezone(false));
+			sensei.assertParseText("20141026T120000;20141026T140000").versions(V1_0).dataType(DATE_TIME).param("TZID", "id").run(dateTimeWithTimezone());
+			sensei.assertParseText("20141026T120000,20141026T140000").versions(V2_0_DEPRECATED, V2_0).dataType(DATE_TIME).param("TZID", "id").run(dateTimeWithTimezone());
 
-			sensei.assertParseText("20141026T120000;20141026T140000").versions(V1_0).dataType(DATE_TIME).run(dateTimeWithoutTimezone(false));
-			sensei.assertParseText("20141026T120000,20141026T140000").versions(V2_0_DEPRECATED, V2_0).dataType(DATE_TIME).run(dateTimeWithoutTimezone(false));
+			sensei.assertParseText("20141026T120000;20141026T140000").versions(V1_0).dataType(DATE_TIME).run(dateTimeWithoutTimezone());
+			sensei.assertParseText("20141026T120000,20141026T140000").versions(V2_0_DEPRECATED, V2_0).dataType(DATE_TIME).run(dateTimeWithoutTimezone());
 		}
 	}
 
@@ -177,12 +177,12 @@ class ExceptionDatesScribeTest extends ScribeTest<ExceptionDates> {
 			sensei.assertParseXml(
 			"<date-time>2014-10-26T12:00:00</date-time>" +
 			"<date-time>2014-10-26T14:00:00</date-time>"
-			).param("TZID", "id").run(dateTimeWithTimezone(true));
+			).param("TZID", "id").run(dateTimeWithTimezone());
 			
 			sensei.assertParseXml(
 			"<date-time>2014-10-26T12:00:00</date-time>" +
 			"<date-time>2014-10-26T14:00:00</date-time>"
-			).run(dateTimeWithoutTimezone(true));
+			).run(dateTimeWithoutTimezone());
 		}
 		//@formatter:on
 	}
@@ -212,8 +212,8 @@ class ExceptionDatesScribeTest extends ScribeTest<ExceptionDates> {
 
 		//timezone tests
 		{
-			sensei.assertParseJson(JCalValue.multi("2014-10-26T12:00:00", "2014-10-26T14:00:00")).param("TZID", "id").dataType(DATE_TIME).run(dateTimeWithTimezone(true));
-			sensei.assertParseJson(JCalValue.multi("2014-10-26T12:00:00", "2014-10-26T14:00:00")).dataType(DATE_TIME).run(dateTimeWithoutTimezone(true));
+			sensei.assertParseJson(JCalValue.multi("2014-10-26T12:00:00", "2014-10-26T14:00:00")).param("TZID", "id").dataType(DATE_TIME).run(dateTimeWithTimezone());
+			sensei.assertParseJson(JCalValue.multi("2014-10-26T12:00:00", "2014-10-26T14:00:00")).dataType(DATE_TIME).run(dateTimeWithoutTimezone());
 		}
 	}
 
@@ -229,7 +229,7 @@ class ExceptionDatesScribeTest extends ScribeTest<ExceptionDates> {
 		};
 	}
 
-	private Check<ExceptionDates> dateTimeWithTimezone(boolean extended) {
+	private Check<ExceptionDates> dateTimeWithTimezone() {
 		return (property, context) -> {
 			assertEquals(0, context.getFloatingDates().size());
 
@@ -242,7 +242,7 @@ class ExceptionDatesScribeTest extends ScribeTest<ExceptionDates> {
 		};
 	}
 
-	private Check<ExceptionDates> dateTimeWithoutTimezone(boolean extended) {
+	private Check<ExceptionDates> dateTimeWithoutTimezone() {
 		return (property, context) -> {
 			Collection<TimezonedDate> floating = context.getFloatingDates();
 			assertEquals(2, floating.size());

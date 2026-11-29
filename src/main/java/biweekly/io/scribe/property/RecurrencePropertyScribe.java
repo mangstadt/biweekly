@@ -123,7 +123,7 @@ public abstract class RecurrencePropertyScribe<T extends RecurrenceProperty> ext
 		case V1_0:
 			return parseTextV1(value, dataType, parameters, context);
 		default:
-			return parseTextV2(value, dataType, parameters, context);
+			return parseTextV2(value, parameters, context);
 		}
 	}
 
@@ -173,7 +173,7 @@ public abstract class RecurrencePropertyScribe<T extends RecurrenceProperty> ext
 		throw conversionException;
 	}
 
-	private T parseTextV2(String value, ICalDataType dataType, ICalParameters parameters, ParseContext context) {
+	private T parseTextV2(String value, ICalParameters parameters, ParseContext context) {
 		Recurrence.Builder builder = new Recurrence.Builder((Frequency) null);
 		ListMultimap<LaciToken, String> rules = new ListMultimap<>(VObjectPropertyValues.parseMultimap(value));
 
