@@ -3,8 +3,7 @@ package biweekly.io.scribe.property;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 import com.github.mangstadt.vinnie.LaciToken;
 import com.github.mangstadt.vinnie.io.VObjectPropertyValues;
@@ -377,28 +376,40 @@ public abstract class RecurrencePropertyScribe<T extends RecurrenceProperty> ext
 	}
 
 	private void parseByDay(ListMultimap<LaciToken, String> rules, Recurrence.Builder builder, ParseContext context) {
-		Pattern p = Pattern.compile("^([-+]?\\d+)?(.*)$");
 		for (String value : rules.removeAll(BYDAY)) {
-			Matcher m = p.matcher(value);
-			if (!m.find()) {
-				//this should never happen
-				//the regex contains a "match-all" pattern and should never not find anything
-				context.addWarning(7, BYDAY, value);
-				continue;
-			}
+			//@formatter:off
+			int dayStartIndex = IntStream.range(0, value.length())
+				.filter(i -> !isNumeric(i, value))
+			.findFirst().orElse(0);
+			//@formatter:on
 
-			String dayStr = m.group(2);
+			String dayStr = value.substring(dayStartIndex);
 			DayOfWeek day = DayOfWeek.valueOfAbbr(dayStr);
 			if (day == null) {
 				context.addWarning(7, BYDAY, value);
 				continue;
 			}
 
-			String prefixStr = m.group(1);
-			Integer prefix = (prefixStr == null) ? null : Integer.valueOf(prefixStr); //no need to catch NumberFormatException because the regex guarantees that it will be a number
+			Integer prefix = (dayStartIndex == 0) ? null : Integer.parseInt(value.substring(0, dayStartIndex));
 
 			builder.byDay(prefix, day);
 		}
+	}
+
+	private boolean isNumeric(int index, String s) {
+		char c = s.charAt(index);
+
+		/*
+		 * If the string starts with +/-, and the next character is NOT a
+		 * number, then do not treat the +/- character as part of a number.
+		 */
+		boolean startsWithSign = (index == 0 && (c == '+' || c == '-'));
+		if (startsWithSign) {
+			int nextIndex = index + 1;
+			c = (nextIndex < s.length()) ? s.charAt(nextIndex) : 0;
+		}
+
+		return c >= '0' && c <= '9';
 	}
 
 	private void parseByMonthDay(ListMultimap<LaciToken, String> rules, Recurrence.Builder builder, ParseContext context) {
