@@ -108,23 +108,24 @@ class RecurrenceParserV1 {
 	}
 
 	private TokenHandler getTokenHandler(String frequencyStr) {
-		if ("YD".equals(frequencyStr)) {
+		switch (frequencyStr) {
+		case "YD":
 			return new YDHandler();
-		} else if ("YM".equals(frequencyStr)) {
+		case "YM":
 			return new YMHandler();
-		} else if ("MD".equals(frequencyStr)) {
+		case "MD":
 			return new MDHandler();
-		} else if ("MP".equals(frequencyStr)) {
+		case "MP":
 			return new MPHandler();
-		} else if ("W".equals(frequencyStr)) {
+		case "W":
 			return new WHandler();
-		} else if ("D".equals(frequencyStr)) {
+		case "D":
 			return new DHandler();
-		} else if ("M".equals(frequencyStr)) {
+		case "M":
 			return new MHandler();
+		default:
+			throw new CannotParseException(41, frequencyStr);
 		}
-
-		throw new CannotParseException(41, frequencyStr);
 	}
 
 	private LinkedList<String> splitTokens(String value) {
