@@ -109,7 +109,7 @@ public class DurationPropertyScribe extends ICalPropertyScribe<DurationProperty>
 		}
 
 		try {
-			Duration duration = Duration.parse(value);
+			Duration duration = duration(value);
 			return new DurationProperty(duration);
 		} catch (DateTimeParseException e) {
 			throw new CannotParseException(18);

@@ -99,7 +99,7 @@ public abstract class VCalAlarmPropertyScribe<T extends VCalAlarmProperty> exten
 		next = next(it);
 		Duration snooze;
 		try {
-			snooze = (next == null) ? null : Duration.parse(next);
+			snooze = (next == null) ? null : duration(next);
 		} catch (DateTimeParseException e) {
 			throw new CannotParseException(26, next);
 		}

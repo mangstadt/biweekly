@@ -168,7 +168,7 @@ public class FreeBusyScribe extends ICalPropertyScribe<FreeBusy> {
 		}
 
 		try {
-			return Duration.parse(durationStr);
+			return duration(durationStr);
 		} catch (DateTimeParseException e) {
 			throw new CannotParseException(12, durationStr);
 		}
@@ -260,7 +260,7 @@ public class FreeBusyScribe extends ICalPropertyScribe<FreeBusy> {
 		} catch (IllegalArgumentException e) {
 			//try to parse as a duration
 			try {
-				Duration duration = Duration.parse(endStr);
+				Duration duration = duration(endStr);
 				return new Period(start, duration);
 			} catch (DateTimeParseException e2) {
 				throw new CannotParseException(14, endStr);
