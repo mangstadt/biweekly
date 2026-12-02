@@ -7,7 +7,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import biweekly.io.ICalTimeZone;
@@ -212,9 +211,6 @@ public enum ICalDateFormat {
 	 */
 	public static Date parse(String dateStr, TimeZone timezone) {
 		TimestampPattern p = new TimestampPattern(dateStr);
-		if (!p.matches()) {
-			throw parseException(dateStr);
-		}
 
 		if (p.hasOffset()) {
 			timezone = TimeZone.getTimeZone("UTC");
@@ -223,9 +219,12 @@ public enum ICalDateFormat {
 		}
 
 		if (timezone instanceof ICalTimeZone) {
+			//@formatter:off
 			DateTimeComponents components = p.hasTime()
 				? new DateTimeComponents(p.year(), p.month(), p.date(), p.hour(), p.minute(), p.second(), false)
 				: new DateTimeComponents(p.year(), p.month(), p.date());
+			//@formatter:on
+
 			Date date = components.toDate(timezone);
 			date.setTime(date.getTime() + p.millisecond());
 			return date;
@@ -256,7 +255,7 @@ public enum ICalDateFormat {
 	 * Wrapper for a complex regular expression that parses multiple date
 	 * formats.
 	 */
-	private static class TimestampPattern {
+	private static class TimestampPattern extends MatcherWrapper {
 		//@formatter:off
 		private static final Pattern regex = Pattern.compile(
 			"^(\\d{4})-?(\\d{2})-?(\\d{2})" +
@@ -269,81 +268,65 @@ public enum ICalDateFormat {
 		);
 		//@formatter:on
 
-		private final Matcher m;
-		private final boolean matches;
-
-		public TimestampPattern(String str) {
-			m = regex.matcher(str);
-			matches = m.find();
-		}
-
-		public boolean matches() {
-			return matches;
+		public TimestampPattern(String s) {
+			super(regex.matcher(s), () -> new IllegalArgumentException("Date string \"" + s + "\" is not in a valid ISO-8601 format."));
 		}
 
 		public int year() {
-			return parseInt(1);
+			return parseIntOrZero(1);
 		}
 
 		public int month() {
-			return parseInt(2);
+			return parseIntOrZero(2);
 		}
 
 		public int date() {
-			return parseInt(3);
+			return parseIntOrZero(3);
 		}
 
 		public boolean hasTime() {
-			return m.group(5) != null;
+			return group(5) != null;
 		}
 
 		public int hour() {
-			return parseInt(5);
+			return parseIntOrZero(5);
 		}
 
 		public int minute() {
-			return parseInt(6);
+			return parseIntOrZero(6);
 		}
 
 		public int second() {
-			return parseInt(7);
+			return parseIntOrZero(7);
 		}
 
 		public int millisecond() {
-			if (m.group(8) == null) {
-				return 0;
-			}
-
-			double ms = Double.parseDouble(m.group(8)) * 1000;
+			double ms = parseDoubleOrZero(8) * 1000;
 			return (int) Math.round(ms);
 		}
 
 		public boolean hasOffset() {
-			return m.group(9) != null;
+			return group(9) != null;
 		}
 
 		public int offsetMillis() {
-			if (m.group(9).equals("Z")) {
+			if ("Z".equals(group(9))) {
 				return 0;
 			}
 
-			int positive = m.group(10).equals("+") ? 1 : -1;
+			int positive = "+".equals(group(10)) ? 1 : -1;
 
 			int offsetHour;
 			int offsetMinute;
-			if (m.group(12) != null) {
-				offsetHour = parseInt(12);
+			if (group(12) != null) {
+				offsetHour = parseIntOrZero(12);
 				offsetMinute = 0;
 			} else {
-				offsetHour = parseInt(14);
-				offsetMinute = parseInt(15);
+				offsetHour = parseIntOrZero(14);
+				offsetMinute = parseIntOrZero(15);
 			}
 
 			return (offsetHour * 60 * 60 * 1000 + offsetMinute * 60 * 1000) * positive;
-		}
-
-		private int parseInt(int group) {
-			return Integer.parseInt(m.group(group));
 		}
 	}
 
@@ -383,9 +366,5 @@ public enum ICalDateFormat {
 	public static TimeZone parseTimeZoneId(String timezoneId) {
 		TimeZone timezone = TimeZone.getTimeZone(timezoneId);
 		return "GMT".equals(timezone.getID()) && !"GMT".equalsIgnoreCase(timezoneId) ? null : timezone;
-	}
-
-	private static IllegalArgumentException parseException(String dateStr) {
-		return new IllegalArgumentException("Date string \"" + dateStr + "\" is not in a valid ISO-8601 format.");
 	}
 }

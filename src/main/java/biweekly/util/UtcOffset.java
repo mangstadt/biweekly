@@ -1,7 +1,6 @@
 package biweekly.util;
 
 import java.util.TimeZone;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import biweekly.Messages;
@@ -68,23 +67,33 @@ public final class UtcOffset {
 	 * @throws IllegalArgumentException if the text cannot be parsed
 	 */
 	public static UtcOffset parse(String text) {
-		Pattern timeZoneRegex = Pattern.compile("^([-\\+])?(\\d{1,2})(:?(\\d{2}))?(:?(\\d{2}))?$");
-		Matcher m = timeZoneRegex.matcher(text);
+		OffsetPattern pattern = new OffsetPattern(text);
 
-		if (!m.find()) {
-			throw Messages.INSTANCE.getIllegalArgumentException(21, text);
-		}
-
-		String signStr = m.group(1);
-		boolean positive = !"-".equals(signStr);
-
-		String hourStr = m.group(2);
-		int hourOffset = Integer.parseInt(hourStr);
-
-		String minuteStr = m.group(4);
-		int minuteOffset = (minuteStr == null) ? 0 : Integer.parseInt(minuteStr);
+		boolean positive = pattern.positive();
+		int hourOffset = pattern.hour();
+		int minuteOffset = pattern.minute();
 
 		return new UtcOffset(positive, hourOffset, minuteOffset);
+	}
+
+	private static class OffsetPattern extends MatcherWrapper {
+		private static final Pattern regex = Pattern.compile("^([-\\+])?(\\d{1,2})(:?(\\d{2}))?(:?(\\d{2}))?$");
+
+		public OffsetPattern(String s) {
+			super(regex.matcher(s), () -> Messages.INSTANCE.getIllegalArgumentException(21, s));
+		}
+
+		public boolean positive() {
+			return !"-".equals(group(1));
+		}
+
+		public int hour() {
+			return parseIntOrZero(2);
+		}
+
+		public int minute() {
+			return parseIntOrZero(4);
+		}
 	}
 
 	/**

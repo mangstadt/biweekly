@@ -7,8 +7,6 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.TimeZone;
-
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import biweekly.Messages;
@@ -67,7 +65,6 @@ import biweekly.io.ICalTimeZone;
  */
 public final class DateTimeComponents implements Comparable<DateTimeComponents>, Serializable {
 	private static final long serialVersionUID = 7668029303206402368L;
-	private static final Pattern regex = Pattern.compile("^(\\d{4})-?(\\d{2})-?(\\d{2})(T(\\d{2}):?(\\d{2}):?(\\d{2})(Z?))?.*");
 	private final int year;
 	private final int month;
 	private final int date;
@@ -99,37 +96,70 @@ public final class DateTimeComponents implements Comparable<DateTimeComponents>,
 	 * @throws IllegalArgumentException if the date string cannot be parsed
 	 */
 	public static DateTimeComponents parse(String dateString, Boolean hasTime) {
-		Matcher m = regex.matcher(dateString);
-		if (!m.find()) {
-			throw Messages.INSTANCE.getIllegalArgumentException(19, dateString);
-		}
+		DateTimePattern pattern = new DateTimePattern(dateString);
 
-		int i = 1;
-		int year = Integer.parseInt(m.group(i++));
-		int month = Integer.parseInt(m.group(i++));
-		int date = Integer.parseInt(m.group(i++));
+		int year = pattern.year();
+		int month = pattern.month();
+		int date = pattern.date();
 
-		i++; //skip
-
-		String hourStr = m.group(i++);
 		if (hasTime == null) {
-			hasTime = (hourStr != null);
+			hasTime = pattern.hasTime();
 		}
 		if (!hasTime) {
 			return new DateTimeComponents(year, month, date);
 		}
 
-		int hour = (hourStr == null) ? 0 : Integer.parseInt(hourStr);
-
-		String minuteStr = m.group(i++);
-		int minute = (minuteStr == null) ? 0 : Integer.parseInt(minuteStr);
-
-		String secondStr = m.group(i++);
-		int second = (secondStr == null) ? 0 : Integer.parseInt(secondStr);
-
-		boolean utc = "Z".equals(m.group(i++));
+		int hour = pattern.hour();
+		int minute = pattern.minute();
+		int second = pattern.second();
+		boolean utc = pattern.isUtc();
 
 		return new DateTimeComponents(year, month, date, hour, minute, second, utc);
+	}
+
+	private static class DateTimePattern extends MatcherWrapper {
+		//@formatter:off
+		private static final Pattern regex = Pattern.compile(
+			"^(\\d{4})-?(\\d{2})-?(\\d{2})" +
+			"(T(\\d{2}):?(\\d{2}):?(\\d{2})(Z?))?.*"
+		);
+		//@formatter:on
+
+		public DateTimePattern(String s) {
+			super(regex.matcher(s), () -> Messages.INSTANCE.getIllegalArgumentException(19, s));
+		}
+
+		public int year() {
+			return parseIntOrZero(1);
+		}
+
+		public int month() {
+			return parseIntOrZero(2);
+		}
+
+		public int date() {
+			return parseIntOrZero(3);
+		}
+
+		public boolean hasTime() {
+			return group(4) != null;
+		}
+
+		public int hour() {
+			return parseIntOrZero(5);
+		}
+
+		public int minute() {
+			return parseIntOrZero(6);
+		}
+
+		public int second() {
+			return parseIntOrZero(7);
+		}
+
+		public boolean isUtc() {
+			return "Z".equals(group(8));
+		}
 	}
 
 	/**
