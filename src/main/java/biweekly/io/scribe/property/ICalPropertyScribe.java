@@ -3,6 +3,7 @@ package biweekly.io.scribe.property;
 import static biweekly.io.xml.XCalNamespaceContext.XCAL_NS;
 
 import java.time.Duration;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
@@ -610,27 +611,27 @@ public abstract class ICalPropertyScribe<T extends ICalProperty> {
 	private static final Pattern WEEK_DURATION_REGEX = Pattern.compile("([-+]?)P(\\d+)W", Pattern.CASE_INSENSITIVE);
 
 	/**
+	 * <p>
 	 * Parses a duration string.
+	 * </p>
 	 * <p>
 	 * Unlike {@link Duration#parse}, this method also accepts the RFC 5545
 	 * "week" duration format (e.g. "P2W" or "-P1W"), which is a valid iCalendar
 	 * duration value but is not supported by {@link Duration#parse}.
+	 * </p>
 	 * @param value the duration string (e.g. "PT1H30M" or "P2W")
 	 * @return the parsed duration
-	 * @throws java.time.format.DateTimeParseException if the string cannot be
-	 * parsed
+	 * @throws DateTimeParseException if the string cannot be parsed
 	 */
 	protected static Duration duration(String value) {
 		Matcher m = WEEK_DURATION_REGEX.matcher(value);
 		if (m.matches()) {
-			try {
-				long weeks = Long.parseLong(m.group(2));
-				Duration duration = Duration.ofDays(weeks * 7);
-				return "-".equals(m.group(1)) ? duration.negated() : duration;
-			} catch (ArithmeticException | NumberFormatException e) {
-				//fall through to Duration.parse, which throws DateTimeParseException
-			}
+			long weeks = Long.parseLong(m.group(2));
+			Duration duration = Duration.ofDays(weeks * 7);
+			boolean negative = "-".equals(m.group(1));
+			return negative ? duration.negated() : duration;
 		}
+
 		return Duration.parse(value);
 	}
 
