@@ -61,6 +61,19 @@ class DurationPropertyScribeTest extends ScribeTest<DurationProperty> {
 	}
 
 	@Test
+	void parseWeekDuration() {
+		//RFC 5545 allows durations to be specified in "week" format (e.g. "P2W"),
+		//which java.time.Duration.parse() does not support
+		Check<DurationProperty> twoWeeks = (property, context) -> assertEquals(Duration.ofDays(14), property.getValue());
+		Check<DurationProperty> negativeOneWeek = (property, context) -> assertEquals(Duration.ofDays(-7), property.getValue());
+
+		sensei.assertParseText("P2W").run(twoWeeks);
+		sensei.assertParseText("-P1W").run(negativeOneWeek);
+		sensei.assertParseXml("<duration>P2W</duration>").run(twoWeeks);
+		sensei.assertParseJson("P2W").run(twoWeeks);
+	}
+
+	@Test
 	void writeXml() {
 		sensei.assertWriteXml(withDuration).run("<duration>" + durationStr + "</duration>");
 		sensei.assertWriteXml(empty).run("<duration/>");

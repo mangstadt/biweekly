@@ -235,7 +235,7 @@ public class RecurrenceDatesScribe extends ICalPropertyScribe<RecurrenceDates> {
 		}
 
 		try {
-			Duration duration = Duration.parse(afterSlash);
+			Duration duration = duration(afterSlash);
 			return new Period(start, duration);
 		} catch (DateTimeParseException e) {
 			throw new CannotParseException(14, afterSlash);
@@ -268,7 +268,7 @@ public class RecurrenceDatesScribe extends ICalPropertyScribe<RecurrenceDates> {
 		String durationStr = element.first("duration");
 		if (durationStr != null) {
 			try {
-				Duration duration = Duration.parse(durationStr);
+				Duration duration = duration(durationStr);
 				return new Period(start, duration);
 			} catch (DateTimeParseException e) {
 				throw new CannotParseException(12, durationStr);

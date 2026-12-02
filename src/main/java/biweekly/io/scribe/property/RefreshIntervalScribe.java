@@ -108,7 +108,7 @@ public class RefreshIntervalScribe extends ICalPropertyScribe<RefreshInterval> {
 		}
 
 		try {
-			Duration duration = Duration.parse(value);
+			Duration duration = duration(value);
 			return new RefreshInterval(duration);
 		} catch (IllegalArgumentException e) {
 			throw new CannotParseException(18);

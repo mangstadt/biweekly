@@ -83,7 +83,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 		}
 
 		try {
-			return new Trigger(Duration.parse(value), parameters.getRelated());
+			return new Trigger(duration(value), parameters.getRelated());
 		} catch (DateTimeParseException e) {
 			//unable to parse duration
 		}
@@ -114,7 +114,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 		String value = element.first(ICalDataType.DURATION);
 		if (value != null) {
 			try {
-				return new Trigger(Duration.parse(value), parameters.getRelated());
+				return new Trigger(duration(value), parameters.getRelated());
 			} catch (DateTimeParseException e) {
 				throw new CannotParseException(26, value);
 			}
@@ -165,7 +165,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 		}
 
 		try {
-			return new Trigger(Duration.parse(valueStr), parameters.getRelated());
+			return new Trigger(duration(valueStr), parameters.getRelated());
 		} catch (DateTimeParseException e) {
 			throw new CannotParseException(25);
 		}
