@@ -1,12 +1,5 @@
 # biweekly
 
-|     |     |
-| --- | --- |
-| Continuous Integration: | [![](https://travis-ci.org/mangstadt/biweekly.svg?branch=master)](https://travis-ci.org/mangstadt/biweekly) |
-| Code Coverage: | [![codecov.io](http://codecov.io/github/mangstadt/biweekly/coverage.svg?branch=master)](http://codecov.io/github/mangstadt/biweekly?branch=master) |
-| Maven Central: | [![Maven Central](https://maven-badges.herokuapp.com/maven-central/net.sf.biweekly/biweekly/badge.svg)](https://maven-badges.herokuapp.com/maven-central/net.sf.biweekly/biweekly) |
-| License: | [![FreeBSD License](https://img.shields.io/badge/License-FreeBSD-red.svg)](https://github.com/mangstadt/biweekly/blob/master/LICENSE) |
-
 biweekly is an iCalendar library written in Java. The project aims to provide a well documented, easy to use API for reading and writing iCalendar data.
 
 <p align="center"><strong><a href="https://github.com/mangstadt/biweekly/wiki/Downloads">Downloads</a> |
@@ -96,6 +89,10 @@ biweekly uses [Maven](http://maven.apache.org/) as its build tool, and adheres t
 To build the project: `mvn compile`  
 To run the unit tests: `mvn test`  
 To build a JAR: `mvn package`
+
+# License
+
+[FreeBSD License](https://github.com/mangstadt/biweekly/blob/master/LICENSE)
 
 # Questions / Feedback
 
