@@ -41,11 +41,11 @@ package biweekly.util.com.google.ical.iter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import biweekly.util.DayOfWeek;
 import biweekly.util.Frequency;
 import biweekly.util.com.google.ical.util.DTBuilder;
-import biweekly.util.com.google.ical.util.Predicate;
 import biweekly.util.com.google.ical.util.TimeUtils;
 import biweekly.util.com.google.ical.values.DateValue;
 import biweekly.util.com.google.ical.values.TimeValue;
@@ -81,7 +81,7 @@ class InstanceGenerators {
 							}
 						}
 						//apply filters to generated dates
-					} while (!filter.apply(builder.toDateTime()));
+					} while (!filter.test(builder.toDateTime()));
 
 					return true;
 				}
@@ -113,7 +113,7 @@ class InstanceGenerators {
 							}
 						}
 						//apply filters to generated dates
-					} while (!filter.apply(builder.toDateTime()));
+					} while (!filter.test(builder.toDateTime()));
 					//TODO: maybe group the filters into different kinds so we don't
 					//apply filters that only affect days to every second.
 

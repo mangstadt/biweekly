@@ -41,9 +41,10 @@ package biweekly.util.com.google.ical.iter;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.function.Predicate;
+
 import org.junit.jupiter.api.Test;
 
-import biweekly.util.com.google.ical.util.Predicate;
 import biweekly.util.com.google.ical.values.DateValue;
 import biweekly.util.com.google.ical.values.DateValueImpl;
 
@@ -54,9 +55,9 @@ class ConditionsTest {
 	@Test
 	void countCondition() {
 		Predicate<DateValue> cc = Conditions.countCondition(3);
-		assertTrue(cc.apply(new DateValueImpl(2006, 2, 1)));
-		assertTrue(cc.apply(new DateValueImpl(2006, 2, 2)));
-		assertTrue(cc.apply(new DateValueImpl(2006, 2, 3)));
-		assertTrue(!cc.apply(new DateValueImpl(2006, 2, 4)));
+		assertTrue(cc.test(new DateValueImpl(2006, 2, 1)));
+		assertTrue(cc.test(new DateValueImpl(2006, 2, 2)));
+		assertTrue(cc.test(new DateValueImpl(2006, 2, 3)));
+		assertTrue(!cc.test(new DateValueImpl(2006, 2, 4)));
 	}
 }

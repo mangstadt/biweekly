@@ -39,7 +39,8 @@
 
 package biweekly.util.com.google.ical.iter;
 
-import biweekly.util.com.google.ical.util.Predicate;
+import java.util.function.Predicate;
+
 import biweekly.util.com.google.ical.values.DateValue;
 
 /**
@@ -54,12 +55,12 @@ final class Conditions {
 	 * @param count the number of dates to count before the condition fails
 	 * @return the condition
 	 */
-	static Predicate<DateValue> countCondition(final int count) {
+	static Predicate<DateValue> countCondition(int count) {
 		return new Predicate<DateValue>() {
-			private static final long serialVersionUID = -3770774958208833665L;
 			int count_ = count;
 
-			public boolean apply(DateValue value) {
+			@Override
+			public boolean test(DateValue value) {
 				return --count_ >= 0;
 			}
 
@@ -76,11 +77,10 @@ final class Conditions {
 	 * @param until the date
 	 * @return the condition
 	 */
-	static Predicate<DateValue> untilCondition(final DateValue until) {
+	static Predicate<DateValue> untilCondition(DateValue until) {
 		return new Predicate<DateValue>() {
-			private static final long serialVersionUID = -130394842437801858L;
-
-			public boolean apply(DateValue date) {
+			@Override
+			public boolean test(DateValue date) {
 				return date.compareTo(until) <= 0;
 			}
 

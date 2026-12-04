@@ -39,10 +39,11 @@
 
 package biweekly.util.com.google.ical.iter;
 
+import java.util.function.Predicate;
+
 import biweekly.util.ByDay;
 import biweekly.util.DayOfWeek;
 import biweekly.util.com.google.ical.util.DTBuilder;
-import biweekly.util.com.google.ical.util.Predicate;
 import biweekly.util.com.google.ical.util.Predicates;
 import biweekly.util.com.google.ical.util.TimeUtils;
 import biweekly.util.com.google.ical.values.DateValue;
@@ -78,68 +79,64 @@ class Filters {
 	 * @param weekStart the day of the week that the week starts on
 	 * @return the filter
 	 */
-	static Predicate<DateValue> byDayFilter(final ByDay[] days, final boolean weeksInYear, final DayOfWeek weekStart) {
-		return new Predicate<DateValue>() {
-			private static final long serialVersionUID = 1636822853835207274L;
+	static Predicate<DateValue> byDayFilter(ByDay[] days, boolean weeksInYear, DayOfWeek weekStart) {
+		return date ->  {
+			DayOfWeek dow = TimeUtils.dayOfWeek(date);
+			int nDays;
+			DayOfWeek firstDayOfWeek;
 
-			public boolean apply(DateValue date) {
-				DayOfWeek dow = TimeUtils.dayOfWeek(date);
-				int nDays;
-				DayOfWeek firstDayOfWeek;
+			//where does date appear in the year or month?
+			//in [0, lengthOfMonthOrYear - 1]
+			int instance;
+			if (weeksInYear) {
+				nDays = TimeUtils.yearLength(date.year());
+				firstDayOfWeek = TimeUtils.firstDayOfWeekInMonth(date.year(), 1);
+				instance = TimeUtils.dayOfYear(date.year(), date.month(), date.day());
+			} else {
+				nDays = TimeUtils.monthLength(date.year(), date.month());
+				firstDayOfWeek = TimeUtils.firstDayOfWeekInMonth(date.year(), date.month());
+				instance = date.day() - 1;
+			}
 
-				//where does date appear in the year or month?
-				//in [0, lengthOfMonthOrYear - 1]
-				int instance;
-				if (weeksInYear) {
-					nDays = TimeUtils.yearLength(date.year());
-					firstDayOfWeek = TimeUtils.firstDayOfWeekInMonth(date.year(), 1);
-					instance = TimeUtils.dayOfYear(date.year(), date.month(), date.day());
-				} else {
-					nDays = TimeUtils.monthLength(date.year(), date.month());
-					firstDayOfWeek = TimeUtils.firstDayOfWeekInMonth(date.year(), date.month());
-					instance = date.day() - 1;
-				}
+			//which week of the year or month does this date fall on?
+			//one-indexed
+			int dateWeekNo = instance / 7;
+			if (weekStart.getCalendarConstant() <= dow.getCalendarConstant()) {
+				dateWeekNo += 1;
+			}
 
-				//which week of the year or month does this date fall on?
-				//one-indexed
-				int dateWeekNo = instance / 7;
-				if (weekStart.getCalendarConstant() <= dow.getCalendarConstant()) {
-					dateWeekNo += 1;
-				}
+			/*
+			 * TODO(msamuel): According to section 4.3.10:
+			 * 
+			 * Week number one of the calendar year is the first week which
+			 * contains at least four (4) days in that calendar year. This
+			 * rule part is only valid for YEARLY rules.
+			 * 
+			 * That's mentioned under the BYWEEKNO rule, and there's no
+			 * mention of it in the earlier discussion of the BYDAY rule.
+			 * Does it apply to yearly week numbers calculated for BYDAY
+			 * rules in a FREQ=YEARLY rule?
+			 */
 
-				/*
-				 * TODO(msamuel): According to section 4.3.10:
-				 * 
-				 * Week number one of the calendar year is the first week which
-				 * contains at least four (4) days in that calendar year. This
-				 * rule part is only valid for YEARLY rules.
-				 * 
-				 * That's mentioned under the BYWEEKNO rule, and there's no
-				 * mention of it in the earlier discussion of the BYDAY rule.
-				 * Does it apply to yearly week numbers calculated for BYDAY
-				 * rules in a FREQ=YEARLY rule?
-				 */
+			for (int i = days.length - 1; i >= 0; i--) {
+				ByDay day = days[i];
 
-				for (int i = days.length - 1; i >= 0; i--) {
-					ByDay day = days[i];
+				if (day.getDay() == dow) {
+					Integer weekNo = day.getNum();
+					if (weekNo == null || weekNo == 0) {
+						return true;
+					}
 
-					if (day.getDay() == dow) {
-						Integer weekNo = day.getNum();
-						if (weekNo == null || weekNo == 0) {
-							return true;
-						}
+					if (weekNo < 0) {
+						weekNo = Util.invertWeekdayNum(day, firstDayOfWeek, nDays);
+					}
 
-						if (weekNo < 0) {
-							weekNo = Util.invertWeekdayNum(day, firstDayOfWeek, nDays);
-						}
-
-						if (dateWeekNo == weekNo) {
-							return true;
-						}
+					if (dateWeekNo == weekNo) {
+						return true;
 					}
 				}
-				return false;
 			}
+			return false;
 		};
 	}
 
@@ -148,23 +145,19 @@ class Filters {
 	 * @param monthDays days of the month (values must be in range [-31,31])
 	 * @return the filter
 	 */
-	static Predicate<DateValue> byMonthDayFilter(final int[] monthDays) {
-		return new Predicate<DateValue>() {
-			private static final long serialVersionUID = -1618039447294490037L;
-
-			public boolean apply(DateValue date) {
-				int nDays = TimeUtils.monthLength(date.year(), date.month());
-				for (int i = monthDays.length - 1; i >= 0; i--) {
-					int day = monthDays[i];
-					if (day < 0) {
-						day += nDays + 1;
-					}
-					if (day == date.day()) {
-						return true;
-					}
+	static Predicate<DateValue> byMonthDayFilter(int[] monthDays) {
+		return date -> {
+			int nDays = TimeUtils.monthLength(date.year(), date.month());
+			for (int i = monthDays.length - 1; i >= 0; i--) {
+				int day = monthDays[i];
+				if (day < 0) {
+					day += nDays + 1;
 				}
-				return false;
+				if (day == date.day()) {
+					return true;
+				}
 			}
+			return false;
 		};
 	}
 
@@ -177,26 +170,20 @@ class Filters {
 	 * @param dtStart the filter will start at the week that contains this date
 	 * @return the filter
 	 */
-	static Predicate<DateValue> weekIntervalFilter(final int interval, final DayOfWeek weekStart, final DateValue dtStart) {
-		return new Predicate<DateValue>() {
-			private static final long serialVersionUID = 7059994888520369846L;
-			//the latest day with day of week weekStart on or before dtStart
-			DateValue wkStart;
-			{
-				DTBuilder wkStartB = new DTBuilder(dtStart);
-				wkStartB.day -= (7 + TimeUtils.dayOfWeek(dtStart).getCalendarConstant() - weekStart.getCalendarConstant()) % 7;
-				wkStart = wkStartB.toDate();
-			}
+	static Predicate<DateValue> weekIntervalFilter(int interval, DayOfWeek weekStart, DateValue dtStart) {
+		//the latest day with day of week weekStart on or before dtStart
+		DTBuilder wkStartB = new DTBuilder(dtStart);
+		wkStartB.day -= (7 + TimeUtils.dayOfWeek(dtStart).getCalendarConstant() - weekStart.getCalendarConstant()) % 7;
+		DateValue wkStart = wkStartB.toDate();
 
-			public boolean apply(DateValue date) {
-				int daysBetween = TimeUtils.daysBetween(date, wkStart);
-				if (daysBetween < 0) {
-					//date must be before dtStart.  Shouldn't occur in practice.
-					daysBetween += (interval * 7 * (1 + daysBetween / (-7 * interval)));
-				}
-				int off = (daysBetween / 7) % interval;
-				return off == 0;
+		return date -> {
+			int daysBetween = TimeUtils.daysBetween(date, wkStart);
+			if (daysBetween < 0) {
+				//date must be before dtStart.  Shouldn't occur in practice.
+				daysBetween += (interval * 7 * (1 + daysBetween / (-7 * interval)));
 			}
+			int off = (daysBetween / 7) % interval;
+			return off == 0;
 		};
 	}
 
@@ -217,16 +204,12 @@ class Filters {
 			return Predicates.alwaysTrue();
 		}
 		final int bitField = hoursByBit;
-		return new Predicate<DateValue>() {
-			private static final long serialVersionUID = -6284974028385246889L;
-
-			public boolean apply(DateValue date) {
-				if (!(date instanceof TimeValue)) {
-					return false;
-				}
-				TimeValue tv = (TimeValue) date;
-				return (bitField & (1 << tv.hour())) != 0;
+		return date -> {
+			if (!(date instanceof TimeValue)) {
+				return false;
 			}
+			TimeValue tv = (TimeValue) date;
+			return (bitField & (1 << tv.hour())) != 0;
 		};
 	}
 
@@ -243,17 +226,13 @@ class Filters {
 		if ((minutesByBit & LOW_60_BITS) == LOW_60_BITS) {
 			return Predicates.alwaysTrue();
 		}
-		final long bitField = minutesByBit;
-		return new Predicate<DateValue>() {
-			private static final long serialVersionUID = 5028303473420393470L;
-
-			public boolean apply(DateValue date) {
-				if (!(date instanceof TimeValue)) {
-					return false;
-				}
-				TimeValue tv = (TimeValue) date;
-				return (bitField & (1L << tv.minute())) != 0;
+		long bitField = minutesByBit;
+		return date -> {
+			if (!(date instanceof TimeValue)) {
+				return false;
 			}
+			TimeValue tv = (TimeValue) date;
+			return (bitField & (1L << tv.minute())) != 0;
 		};
 	}
 
@@ -270,17 +249,13 @@ class Filters {
 		if ((secondsByBit & LOW_60_BITS) == LOW_60_BITS) {
 			return Predicates.alwaysTrue();
 		}
-		final long bitField = secondsByBit;
-		return new Predicate<DateValue>() {
-			private static final long serialVersionUID = 4109739845053177924L;
-
-			public boolean apply(DateValue date) {
-				if (!(date instanceof TimeValue)) {
-					return false;
-				}
-				TimeValue tv = (TimeValue) date;
-				return (bitField & (1L << tv.second())) != 0;
+		long bitField = secondsByBit;
+		return date -> {
+			if (!(date instanceof TimeValue)) {
+				return false;
 			}
+			TimeValue tv = (TimeValue) date;
+			return (bitField & (1L << tv.second())) != 0;
 		};
 	}
 

@@ -27,7 +27,9 @@
 
 package biweekly.util.com.google.ical.util;
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.function.Predicate;
 
 /**
  * Static methods for creating the standard set of {@link Predicate} objects.
@@ -153,9 +155,8 @@ public class Predicates {
 	}
 
 	private static class AlwaysTruePredicate<T> implements Predicate<T> {
-		private static final long serialVersionUID = 8759914710239461322L;
-
-		public boolean apply(T t) {
+		@Override
+		public boolean test(T t) {
 			return true;
 		}
 
@@ -166,9 +167,8 @@ public class Predicates {
 	}
 
 	private static class AlwaysFalsePredicate<T> implements Predicate<T> {
-		private static final long serialVersionUID = -565481022115659695L;
-
-		public boolean apply(T t) {
+		@Override
+		public boolean test(T t) {
 			return false;
 		}
 
@@ -179,20 +179,19 @@ public class Predicates {
 	}
 
 	private static class NotPredicate<T> implements Predicate<T> {
-		private static final long serialVersionUID = -5113445916422049953L;
 		private final Predicate<? super T> predicate;
 
 		private NotPredicate(Predicate<? super T> predicate) {
 			this.predicate = predicate;
 		}
 
-		public boolean apply(T t) {
-			return !predicate.apply(t);
+		@Override
+		public boolean test(T t) {
+			return !predicate.test(t);
 		}
 	}
 
 	private static class AndPredicate<T> implements Predicate<T> {
-		private static final long serialVersionUID = 1022358602593297546L;
 		private final Predicate<? super T>[] components;
 
 		@SafeVarargs
@@ -200,18 +199,13 @@ public class Predicates {
 			this.components = components;
 		}
 
-		public boolean apply(T t) {
-			for (Predicate<? super T> predicate : components) {
-				if (!predicate.apply(t)) {
-					return false;
-				}
-			}
-			return true;
+		@Override
+		public boolean test(T t) {
+			return Arrays.stream(components).allMatch(p -> p.test(t));
 		}
 	}
 
 	private static class OrPredicate<T> implements Predicate<T> {
-		private static final long serialVersionUID = -7942366790698074803L;
 		private final Predicate<? super T>[] components;
 
 		@SafeVarargs
@@ -219,13 +213,9 @@ public class Predicates {
 			this.components = components;
 		}
 
-		public boolean apply(T t) {
-			for (Predicate<? super T> predicate : components) {
-				if (predicate.apply(t)) {
-					return true;
-				}
-			}
-			return false;
+		@Override
+		public boolean test(T t) {
+			return Arrays.stream(components).anyMatch(p -> p.test(t));
 		}
 	}
 

@@ -40,9 +40,9 @@
 package biweekly.util.com.google.ical.iter;
 
 import java.util.TimeZone;
+import java.util.function.Predicate;
 
 import biweekly.util.com.google.ical.util.DTBuilder;
-import biweekly.util.com.google.ical.util.Predicate;
 import biweekly.util.com.google.ical.util.TimeUtils;
 import biweekly.util.com.google.ical.values.DateValue;
 import biweekly.util.com.google.ical.values.DateValueImpl;
@@ -194,7 +194,7 @@ final class RRuleIteratorImpl implements RecurrenceIterator {
 				 * We only apply the condition to the ones past dtStart to avoid
 				 * counting useless instances.
 				 */
-				if (!condition.apply(pendingUtc)) {
+				if (!condition.test(pendingUtc)) {
 					done = true;
 					pendingUtc = null;
 				}
@@ -289,7 +289,7 @@ final class RRuleIteratorImpl implements RecurrenceIterator {
 					return;
 				}
 
-				if (!condition.apply(dUtc)) {
+				if (!condition.test(dUtc)) {
 					done = true;
 					return;
 				}
@@ -313,7 +313,7 @@ final class RRuleIteratorImpl implements RecurrenceIterator {
 		DateValue dUtc = generateInstance();
 
 		//check the exit condition
-		if (dUtc == null || !condition.apply(dUtc)) {
+		if (dUtc == null || !condition.test(dUtc)) {
 			done = true;
 			return;
 		}
