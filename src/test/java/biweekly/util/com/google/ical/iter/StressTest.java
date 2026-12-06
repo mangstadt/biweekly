@@ -41,6 +41,8 @@ package biweekly.util.com.google.ical.iter;
 
 import static biweekly.util.TestUtils.date;
 
+import java.util.stream.IntStream;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -60,18 +62,14 @@ class StressTest {
 	@BeforeEach
 	void beforeEach() {
 		//prime the VM
-		for (int runs = 10; --runs >= 0;) {
-			runOne();
-		}
+		repeat(10, StressTest::runOne);
 	}
 
 	@Test
 	void speed() {
 		long t0 = System.nanoTime();
 		//cycle through 10 recurrence rules, advancing and pulling a few dates off each
-		for (int runs = 5000; --runs >= 0;) {
-			runOne();
-		}
+		repeat(5000, StressTest::runOne);
 		long dt = System.nanoTime() - t0;
 		System.out.println(getClass().getSimpleName() + " took " + (dt / 1e6) + " ms");
 	}
@@ -119,5 +117,9 @@ class StressTest {
 				iter.next();
 			}
 		}
+	}
+
+	private static void repeat(int times, Runnable action) {
+		IntStream.range(0, times).forEach(i -> action.run());
 	}
 }

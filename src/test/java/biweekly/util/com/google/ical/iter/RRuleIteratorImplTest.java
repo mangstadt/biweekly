@@ -49,6 +49,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.TimeZone;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
@@ -74,9 +76,7 @@ class RRuleIteratorImplTest {
 	@Test
 	void frequencyLimits() {
 		Recurrence.Builder rb = new Recurrence.Builder(Frequency.SECONDLY);
-		for (int i = 0; i < 60; i++){
-			rb.bySecond(i);
-		}
+		IntStream.range(0, 60).forEach(rb::bySecond);
 		Recurrence recur = rb.build();
 		DateValue start = new DateValueImpl(2000, 1, 1);
 		
@@ -1382,21 +1382,16 @@ class RRuleIteratorImplTest {
 		/*
 		 * Figure out which of the answers from the above test fall on even weeks.
 		 */
-		List<DateValue> expected = new ArrayList<>();
-		for (DateValue candidate : new DateValue[] {
+		DateValue[] expected = Stream.of(
 			new DateValueImpl(1994, 7, 1),
 			new DateValueImpl(1994, 9, 30),
 			new DateValueImpl(1995, 3, 31),
 			new DateValueImpl(1995, 6, 30),
 			new DateValueImpl(1995, 9, 1),
-			new DateValueImpl(1995, 12, 1),
-		}) {
-			if (TimeUtils.daysBetween(candidate, start) % 14 == 0) {
-				expected.add(candidate);
-			}
-		}
+			new DateValueImpl(1995, 12, 1)
+		).filter(candidate -> TimeUtils.daysBetween(candidate, start) % 14 == 0).toArray(DateValue[]::new);
 	
-		run(recur, start, expected.toArray(new DateValue[0]));
+		run(recur, start, expected);
 	}
 
 	@Test
@@ -2158,18 +2153,18 @@ class RRuleIteratorImplTest {
 		.build();
 		DateValue start = new DateValueImpl(1949, 3, 20);
 		DateValue[] expected = {
-				new DateValueImpl(1949, 4, 20),
-				new DateValueImpl(1949, 6, 20),
-				new DateValueImpl(1949, 7, 20),
-				new DateValueImpl(1949, 9, 20),
-				new DateValueImpl(1949, 11, 20),
-				new DateValueImpl(1950, 1, 20),
-				new DateValueImpl(1950, 2, 20),
-				new DateValueImpl(1950, 4, 20),
-				new DateValueImpl(1950, 6, 20),
-				new DateValueImpl(1950, 7, 20),
-				new DateValueImpl(1950, 9, 20),
-				new DateValueImpl(1950, 11, 20)
+			new DateValueImpl(1949, 4, 20),
+			new DateValueImpl(1949, 6, 20),
+			new DateValueImpl(1949, 7, 20),
+			new DateValueImpl(1949, 9, 20),
+			new DateValueImpl(1949, 11, 20),
+			new DateValueImpl(1950, 1, 20),
+			new DateValueImpl(1950, 2, 20),
+			new DateValueImpl(1950, 4, 20),
+			new DateValueImpl(1950, 6, 20),
+			new DateValueImpl(1950, 7, 20),
+			new DateValueImpl(1950, 9, 20),
+			new DateValueImpl(1950, 11, 20)
 		};
 	
 		run(recur, start, expected);
@@ -2374,6 +2369,8 @@ class RRuleIteratorImplTest {
 	 * @param expected the expected dates in the recurrence
 	 */
 	private static void run(Recurrence recur, DateValue start, TimeZone tz, DateValue advanceTo, DateValue[] expected) {		
+		List<DateValue> expectedList = Arrays.asList(expected);
+		
 		RecurrenceIterator it = RecurrenceIteratorFactory.createRecurrenceIterator(recur, start, tz);
 		if (advanceTo != null){
 			it.advanceTo(advanceTo);
@@ -2381,7 +2378,7 @@ class RRuleIteratorImplTest {
 		
 		boolean iteratorIsTerminating = (recur.getUntil() != null || recur.getCount() != null);
 		
-		assertIterator(Arrays.asList(expected), it, iteratorIsTerminating);
+		assertIterator(expectedList, it, iteratorIsTerminating);
 		
 		/*
 		 * Advancing to the start date should yield the same result.
@@ -2389,7 +2386,7 @@ class RRuleIteratorImplTest {
 		if (advanceTo == null){
 			it = RecurrenceIteratorFactory.createRecurrenceIterator(recur, start, tz);
 			it.advanceTo(start);
-			assertIterator(Arrays.asList(expected), it, iteratorIsTerminating);
+			assertIterator(expectedList, it, iteratorIsTerminating);
 		}
 	}
 

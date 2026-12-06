@@ -39,10 +39,8 @@
 
 package biweekly.util.com.google.ical.iter;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
@@ -148,10 +146,10 @@ class UtilTest {
 
 	@Test
 	void uniquify() {
-		int[] ints = new int[] { 1, 4, 4, 2, 7, 3, 8, 0, 0, 3 };
+		int[] ints = { 1, 4, 4, 2, 7, 3, 8, 0, 0, 3 };
 		int[] actual = Util.uniquify(ints);
 		int[] expected = { 0, 1, 2, 3, 4, 7, 8 };
-		assertTrue(Arrays.equals(expected, actual));
+		assertArrayEquals(expected, actual);
 	}
 
 	@Test
