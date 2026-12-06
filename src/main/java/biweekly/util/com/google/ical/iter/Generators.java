@@ -40,6 +40,7 @@
 package biweekly.util.com.google.ical.iter;
 
 import java.util.Arrays;
+import java.util.stream.IntStream;
 
 import biweekly.util.ByDay;
 import biweekly.util.DayOfWeek;
@@ -712,8 +713,8 @@ final class Generators {
 	 * @param dtStart the start date
 	 * @return the generator
 	 */
-	static Generator byMonthDayGenerator(int[] dates, final DateValue dtStart) {
-		final int[] udates = Util.uniquify(dates);
+	static Generator byMonthDayGenerator(int[] dates, DateValue dtStart) {
+		int[] udates = Util.uniquify(dates);
 
 		return new Generator() {
 			int year = dtStart.year();
@@ -728,18 +729,13 @@ final class Generators {
 			}
 
 			private void convertDatesToAbsolute() {
-				IntSet posDates = new IntSet();
 				int nDays = TimeUtils.monthLength(year, month);
-				for (int j = 0; j < udates.length; ++j) {
-					int date = udates[j];
-					if (date < 0) {
-						date += nDays + 1;
-					}
-					if (date >= 1 && date <= nDays) {
-						posDates.add(date);
-					}
-				}
-				this.posDates = posDates.toIntArray();
+
+				//@formatter:off
+				posDates = IntSet.collectUnique(Arrays.stream(udates)
+					.map(date -> (date < 0) ? date + nDays + 1 : date)
+					.filter(date -> date >= 1 && date <= nDays));
+				//@formatter:on
 			}
 
 			@Override
@@ -821,24 +817,16 @@ final class Generators {
 				 * Iterate through days and resolve each [week, day of week]
 				 * pair to a day of the month.
 				 */
-				IntSet udates = new IntSet();
-				for (ByDay day : udays) {
+				dates = IntSet.collectUnique(Arrays.stream(udays).flatMapToInt(day -> {
+					IntStream stream;
 					if (day.getNum() != null && day.getNum() != 0) {
-						int date = Util.dayNumToDate(dow0, nDays, day.getNum(), day.getDay(), d0, nDaysInMonth);
-						if (date != 0) {
-							udates.add(date);
-						}
+						stream = IntStream.of(day.getNum());
 					} else {
-						int wn = w0 + 6;
-						for (int w = w0; w <= wn; ++w) {
-							int date = Util.dayNumToDate(dow0, nDays, w, day.getDay(), d0, nDaysInMonth);
-							if (date != 0) {
-								udates.add(date);
-							}
-						}
+						stream = IntStream.rangeClosed(w0, w0 + 6);
 					}
-				}
-				dates = udates.toIntArray();
+
+					return stream.map(n -> Util.dayNumToDate(dow0, nDays, n, day.getDay(), d0, nDaysInMonth)).filter(date -> date != 0);
+				}));
 			}
 
 			@Override
@@ -939,21 +927,14 @@ final class Generators {
 				int nDays = TimeUtils.monthLength(year, month);
 
 				//generate the dates in the month
-				IntSet udates = new IntSet();
-				for (int weekNo : uWeekNumbers) {
-					if (weekNo < 0) {
-						weekNo += weeksInYear + 1;
-					}
-					if (weekNo >= weekOfMonth - 1 && weekNo <= weekOfMonth + 6) {
-						for (int d = 0; d < 7; ++d) {
-							int date = ((weekNo - 1) * 7 + d + doyOfStartOfWeek1 - doyOfMonth1) + 1;
-							if (date >= 1 && date <= nDays) {
-								udates.add(date);
-							}
-						}
-					}
-				}
-				dates = udates.toIntArray();
+				//@formatter:off
+				dates = IntSet.collectUnique(Arrays.stream(uWeekNumbers)
+					.map(weekNo -> (weekNo < 0) ? weekNo + weeksInYear + 1 : weekNo)
+					.filter(weekNo -> weekNo >= weekOfMonth - 1 && weekNo <= weekOfMonth + 6)
+					.flatMap(weekNo -> IntStream.range(0, 7)
+						.map(d -> ((weekNo - 1) * 7 + d + doyOfStartOfWeek1 - doyOfMonth1) + 1)
+						.filter(date -> date >= 1 && date <= nDays)));
+				//@formatter:on
 			}
 
 			@Override
@@ -994,8 +975,8 @@ final class Generators {
 	 * @param dtStart the start date
 	 * @return the generator
 	 */
-	static Generator byYearDayGenerator(int[] yearDays, final DateValue dtStart) {
-		final int[] uYearDays = Util.uniquify(yearDays);
+	static Generator byYearDayGenerator(int[] yearDays, DateValue dtStart) {
+		int[] uYearDays = Util.uniquify(yearDays);
 
 		return new Generator() {
 			int year = dtStart.year();
@@ -1009,20 +990,16 @@ final class Generators {
 
 			void checkMonth() {
 				//now, calculate the first week of the month
-				int doyOfMonth1 = TimeUtils.dayOfYear(year, month, 1);
+				int dayOfMonth1 = TimeUtils.dayOfYear(year, month, 1);
 				int nDays = TimeUtils.monthLength(year, month);
 				int nYearDays = TimeUtils.yearLength(year);
-				IntSet udates = new IntSet();
-				for (int yearDay : uYearDays) {
-					if (yearDay < 0) {
-						yearDay += nYearDays + 1;
-					}
-					int date = yearDay - doyOfMonth1;
-					if (date >= 1 && date <= nDays) {
-						udates.add(date);
-					}
-				}
-				dates = udates.toIntArray();
+
+				//@formatter:off
+				dates = IntSet.collectUnique(Arrays.stream(uYearDays)
+					.map(yearDay -> (yearDay < 0) ? yearDay + nYearDays + 1 : yearDay)
+					.map(yearDay -> yearDay - dayOfMonth1)
+					.filter(date -> date >= 1 && date <= nDays));
+				//@formatter:on
 			}
 
 			@Override

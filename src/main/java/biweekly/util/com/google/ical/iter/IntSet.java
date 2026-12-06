@@ -40,6 +40,7 @@
 package biweekly.util.com.google.ical.iter;
 
 import java.util.BitSet;
+import java.util.stream.IntStream;
 
 /**
  * A set of integers in a small range.
@@ -55,6 +56,14 @@ final class IntSet {
 	 */
 	void add(int n) {
 		ints.set(encode(n));
+	}
+
+	/**
+	 * Adds all the integers in the given set to this set.
+	 * @param other the set
+	 */
+	void addAll(IntSet other) {
+		ints.or(other.ints);
 	}
 
 	/**
@@ -98,6 +107,15 @@ final class IntSet {
 		reverse(out, a, out.length);
 
 		return out;
+	}
+	
+	/**
+	 * Returns all of the unique integers from the given stream.
+	 * @param stream the stream
+	 * @return the unique integers
+	 */
+	static int[] collectUnique(IntStream stream) {
+		return stream.collect(IntSet::new, IntSet::add, IntSet::addAll).toIntArray();
 	}
 
 	/**

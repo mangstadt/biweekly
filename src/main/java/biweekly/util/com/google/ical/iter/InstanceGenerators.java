@@ -40,8 +40,10 @@
 package biweekly.util.com.google.ical.iter;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import biweekly.util.DayOfWeek;
 import biweekly.util.Frequency;
@@ -303,22 +305,20 @@ class InstanceGenerators {
 					if (allPositive) {
 						absSetPos = uSetPos;
 					} else {
-						IntSet uAbsSetPos = new IntSet();
-						for (int p : uSetPos) {
-							if (p < 0) {
-								p = dates.size() + p + 1;
-							}
-							uAbsSetPos.add(p);
-						}
-						absSetPos = uAbsSetPos.toIntArray();
+						//@formatter:off
+						absSetPos = IntSet.collectUnique(Arrays.stream(uSetPos)
+							.map(p -> (p < 0) ? dates.size() + p + 1 : p)
+						);
+						//@formatter:on
 					}
 
-					candidates = new ArrayList<>();
-					for (int p : absSetPos) {
-						if (p >= 1 && p <= dates.size()) { // p is 1-indexed
-							candidates.add(dates.get(p - 1));
-						}
-					}
+					//@formatter:off
+					candidates = Arrays.stream(absSetPos)
+						.filter(p -> p >= 1 && p <= dates.size()) // p is 1-indexed
+						.mapToObj(p -> dates.get(p - 1))
+					.collect(Collectors.toList());
+					//@formatter:on
+
 					i = 0;
 					if (candidates.isEmpty()) {
 						//none in this region, so keep looking

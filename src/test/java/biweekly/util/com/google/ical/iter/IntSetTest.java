@@ -39,15 +39,18 @@
 
 package biweekly.util.com.google.ical.iter;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
 /**
  * @author mikesamuel+svn@gmail.com (Mike Samuel)
+ * @author Michael Angstadt
  */
 class IntSetTest {
 	@Test
@@ -90,6 +93,36 @@ class IntSetTest {
 	}
 
 	@Test
+	void addAll() {
+		IntSet a = new IntSet();
+		a.add(-1);
+		a.add(1);
+		a.add(3);
+		a.add(5);
+		a.add(-5);
+
+		IntSet b = new IntSet();
+		b.add(-2);
+		b.add(2);
+		b.add(4);
+		b.add(5);
+		b.add(-5);
+
+		a.addAll(b);
+
+		int[] expected = { -5, -2, -1, 1, 2, 3, 4, 5 };
+		int[] actual = a.toIntArray();
+		assertArrayEquals(expected, actual);
+	}
+
+	@Test
+	void collectUnique() {
+		int[] expected = { -1, 1, 2, 3 };
+		int[] actual = IntSet.collectUnique(IntStream.of(3, -1, -1, 2, 1, 1));
+		assertArrayEquals(expected, actual);
+	}
+
+	@Test
 	void toIntArray() {
 		IntSet a = new IntSet();
 		int[] expected = {};
@@ -105,6 +138,6 @@ class IntSetTest {
 
 		expected = new int[] { -24, -12, 0, 4, 17 };
 		actual = a.toIntArray();
-		assertTrue(Arrays.equals(expected, actual));
+		assertArrayEquals(expected, actual);
 	}
 }

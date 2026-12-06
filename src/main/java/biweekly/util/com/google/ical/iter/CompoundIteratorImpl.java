@@ -43,6 +43,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.NoSuchElementException;
 import java.util.PriorityQueue;
+import java.util.stream.Stream;
 
 import biweekly.util.com.google.ical.values.DateValue;
 
@@ -76,19 +77,15 @@ final class CompoundIteratorImpl implements RecurrenceIterator {
 	 */
 	CompoundIteratorImpl(Collection<RecurrenceIterator> inclusions, Collection<RecurrenceIterator> exclusions) {
 		queue = new PriorityQueue<>(inclusions.size() + exclusions.size(), HeapElement.CMP);
-		for (RecurrenceIterator it : inclusions) {
-			HeapElement el = new HeapElement(true, it);
-			if (el.shift()) {
-				queue.add(el);
-				++nInclusionsRemaining;
-			}
-		}
-		for (RecurrenceIterator it : exclusions) {
-			HeapElement el = new HeapElement(false, it);
-			if (el.shift()) {
-				queue.add(el);
-			}
-		}
+
+		shiftAndAddToQueue(inclusions.stream().map(HeapElement::inclusion));
+		nInclusionsRemaining += queue.size();
+
+		shiftAndAddToQueue(exclusions.stream().map(HeapElement::exclusion));
+	}
+
+	private void shiftAndAddToQueue(Stream<HeapElement> stream) {
+		stream.filter(HeapElement::shift).forEach(queue::add);
 	}
 
 	public boolean hasNext() {
@@ -231,6 +228,14 @@ final class HeapElement {
 	HeapElement(boolean inclusion, RecurrenceIterator it) {
 		this.inclusion = inclusion;
 		this.it = it;
+	}
+
+	static HeapElement inclusion(RecurrenceIterator it) {
+		return new HeapElement(true, it);
+	}
+
+	static HeapElement exclusion(RecurrenceIterator it) {
+		return new HeapElement(false, it);
 	}
 
 	/**

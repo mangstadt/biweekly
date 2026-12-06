@@ -40,6 +40,8 @@
 package biweekly.util.com.google.ical.iter;
 
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import biweekly.util.ByDay;
 import biweekly.util.DayOfWeek;
@@ -80,7 +82,7 @@ class Filters {
 	 * @return the filter
 	 */
 	static Predicate<DateValue> byDayFilter(ByDay[] days, boolean weeksInYear, DayOfWeek weekStart) {
-		return date ->  {
+		return date -> {
 			DayOfWeek dow = TimeUtils.dayOfWeek(date);
 			int nDays;
 			DayOfWeek firstDayOfWeek;
@@ -100,43 +102,32 @@ class Filters {
 
 			//which week of the year or month does this date fall on?
 			//one-indexed
-			int dateWeekNo = instance / 7;
-			if (weekStart.getCalendarConstant() <= dow.getCalendarConstant()) {
-				dateWeekNo += 1;
-			}
+			int dateWeekNo = instance / 7 + ((weekStart.getCalendarConstant() <= dow.getCalendarConstant()) ? 1 : 0);
 
 			/*
 			 * TODO(msamuel): According to section 4.3.10:
 			 * 
 			 * Week number one of the calendar year is the first week which
-			 * contains at least four (4) days in that calendar year. This
-			 * rule part is only valid for YEARLY rules.
+			 * contains at least four (4) days in that calendar year. This rule
+			 * part is only valid for YEARLY rules.
 			 * 
-			 * That's mentioned under the BYWEEKNO rule, and there's no
-			 * mention of it in the earlier discussion of the BYDAY rule.
-			 * Does it apply to yearly week numbers calculated for BYDAY
-			 * rules in a FREQ=YEARLY rule?
+			 * That's mentioned under the BYWEEKNO rule, and there's no mention
+			 * of it in the earlier discussion of the BYDAY rule. Does it apply
+			 * to yearly week numbers calculated for BYDAY rules in a
+			 * FREQ=YEARLY rule?
 			 */
-
-			for (int i = days.length - 1; i >= 0; i--) {
-				ByDay day = days[i];
-
-				if (day.getDay() == dow) {
-					Integer weekNo = day.getNum();
-					if (weekNo == null || weekNo == 0) {
-						return true;
-					}
-
-					if (weekNo < 0) {
-						weekNo = Util.invertWeekdayNum(day, firstDayOfWeek, nDays);
-					}
-
-					if (dateWeekNo == weekNo) {
-						return true;
-					}
+			return reverseIterate(days).filter(day -> day.getDay() == dow).anyMatch(day -> {
+				Integer weekNo = day.getNum();
+				if (weekNo == null || weekNo == 0) {
+					return true;
 				}
-			}
-			return false;
+
+				if (weekNo < 0) {
+					weekNo = Util.invertWeekdayNum(day, firstDayOfWeek, nDays);
+				}
+
+				return (dateWeekNo == weekNo);
+			});
 		};
 	}
 
@@ -148,16 +139,12 @@ class Filters {
 	static Predicate<DateValue> byMonthDayFilter(int[] monthDays) {
 		return date -> {
 			int nDays = TimeUtils.monthLength(date.year(), date.month());
-			for (int i = monthDays.length - 1; i >= 0; i--) {
-				int day = monthDays[i];
-				if (day < 0) {
-					day += nDays + 1;
-				}
-				if (day == date.day()) {
-					return true;
-				}
-			}
-			return false;
+
+			//@formatter:off
+			return reverseIterate(monthDays)
+				.map(day -> (day < 0) ? day + nDays + 1 : day)
+			.anyMatch(day -> day == date.day());
+			//@formatter:on
 		};
 	}
 
@@ -196,20 +183,16 @@ class Filters {
 	 * @return the filter
 	 */
 	static Predicate<DateValue> byHourFilter(int[] hours) {
-		int hoursByBit = 0;
-		for (int hour : hours) {
-			hoursByBit |= 1 << hour;
-		}
+		int hoursByBit = byBitInt(hours);
 		if ((hoursByBit & LOW_24_BITS) == LOW_24_BITS) {
 			return Predicates.alwaysTrue();
 		}
-		final int bitField = hoursByBit;
 		return date -> {
 			if (!(date instanceof TimeValue)) {
 				return false;
 			}
 			TimeValue tv = (TimeValue) date;
-			return (bitField & (1 << tv.hour())) != 0;
+			return (hoursByBit & (1 << tv.hour())) != 0;
 		};
 	}
 
@@ -219,20 +202,16 @@ class Filters {
 	 * @return the filter
 	 */
 	static Predicate<DateValue> byMinuteFilter(int[] minutes) {
-		long minutesByBit = 0;
-		for (int minute : minutes) {
-			minutesByBit |= 1L << minute;
-		}
+		long minutesByBit = byBitLong(minutes);
 		if ((minutesByBit & LOW_60_BITS) == LOW_60_BITS) {
 			return Predicates.alwaysTrue();
 		}
-		long bitField = minutesByBit;
 		return date -> {
 			if (!(date instanceof TimeValue)) {
 				return false;
 			}
 			TimeValue tv = (TimeValue) date;
-			return (bitField & (1L << tv.minute())) != 0;
+			return (minutesByBit & (1L << tv.minute())) != 0;
 		};
 	}
 
@@ -242,21 +221,45 @@ class Filters {
 	 * @return the filter
 	 */
 	static Predicate<DateValue> bySecondFilter(int[] seconds) {
-		long secondsByBit = 0;
-		for (int second : seconds) {
-			secondsByBit |= 1L << second;
-		}
+		long secondsByBit = byBitLong(seconds);
 		if ((secondsByBit & LOW_60_BITS) == LOW_60_BITS) {
 			return Predicates.alwaysTrue();
 		}
-		long bitField = secondsByBit;
 		return date -> {
 			if (!(date instanceof TimeValue)) {
 				return false;
 			}
 			TimeValue tv = (TimeValue) date;
-			return (bitField & (1L << tv.second())) != 0;
+			return (secondsByBit & (1L << tv.second())) != 0;
 		};
+	}
+
+	private static long byBitLong(int[] array) {
+		long byBit = 0;
+		for (int element : array) {
+			byBit |= 1L << element;
+		}
+		return byBit;
+	}
+
+	private static int byBitInt(int[] array) {
+		int byBit = 0;
+		for (int element : array) {
+			byBit |= 1 << element;
+		}
+		return byBit;
+	}
+
+	private static <T> Stream<T> reverseIterate(T[] array) {
+		return rangeReverse(array.length).mapToObj(i -> array[i]);
+	}
+
+	private static IntStream reverseIterate(int[] array) {
+		return rangeReverse(array.length).map(i -> array[i]);
+	}
+
+	private static IntStream rangeReverse(int length) {
+		return IntStream.range(0, length).map(i -> length - i - 1);
 	}
 
 	private Filters() {

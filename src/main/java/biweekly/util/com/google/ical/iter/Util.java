@@ -39,6 +39,8 @@
 
 package biweekly.util.com.google.ical.iter;
 
+import java.util.stream.IntStream;
+
 import biweekly.util.ByDay;
 import biweekly.util.DayOfWeek;
 import biweekly.util.com.google.ical.util.DTBuilder;
@@ -78,11 +80,7 @@ class Util {
 	 * @return the sorted copy with duplicates removed
 	 */
 	static int[] uniquify(int[] ints) {
-		IntSet iset = new IntSet();
-		for (int i : ints) {
-			iset.add(i);
-		}
-		return iset.toIntArray();
+		return IntSet.collectUnique(IntStream.of(ints));
 	}
 
 	/**

@@ -519,22 +519,16 @@ public class RecurrenceIteratorFactory {
 	 * @return the optimized array
 	 */
 	private static int[] filterBySetPos(int[] members, int[] bySetPos) {
-		members = Util.uniquify(members);
-		IntSet iset = new IntSet();
-		for (int pos : bySetPos) {
-			if (pos == 0) {
-				continue;
-			}
-			if (pos < 0) {
-				pos += members.length;
-			} else {
-				--pos; // Zero-index.
-			}
-			if (pos >= 0 && pos < members.length) {
-				iset.add(members[pos]);
-			}
-		}
-		return iset.toIntArray();
+		int[] membersUnique = Util.uniquify(members);
+
+		//@formatter:off
+		return IntSet.collectUnique(Arrays.stream(bySetPos)
+			.filter(pos -> pos != 0)
+			.map(pos -> (pos < 0) ? pos + membersUnique.length : pos - 1) //zero-index
+			.filter(pos -> pos >= 0 && pos < membersUnique.length)
+			.map(pos -> membersUnique[pos])
+		);
+		//@formatter:on
 	}
 
 	/**
@@ -544,12 +538,7 @@ public class RecurrenceIteratorFactory {
 	 * @return the int array
 	 */
 	private static int[] toIntArray(List<Integer> list) {
-		int[] array = new int[list.size()];
-		int i = 0;
-		for (Integer intObj : list) {
-			array[i++] = toInt(intObj);
-		}
-		return array;
+		return list.stream().mapToInt(RecurrenceIteratorFactory::toInt).toArray();
 	}
 
 	private static int toInt(Integer integer) {
