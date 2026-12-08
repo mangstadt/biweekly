@@ -298,8 +298,9 @@ class ICalTimeZoneTest {
 		/////////////////////////////////////
 
 		//18831118T120358
-		assertOffset(-4, 56, false, tz, 1883, 11, 17);
-		assertOffset(-4, 56, false, tz, 1883, 11, 18, 12, 3, 57);
+		//LMT offset has a seconds component (TZOFFSETFROM:-045602)
+		assertOffset(UtcOffset.parse("-045602"), false, tz, 1883, 11, 17, 0, 0, 0);
+		assertOffset(UtcOffset.parse("-045602"), false, tz, 1883, 11, 18, 12, 3, 57);
 		assertOffset(-5, 0, false, tz, 1883, 11, 18, 12, 3, 58);
 		assertOffset(-5, 0, false, tz, 1883, 11, 19);
 
@@ -623,9 +624,13 @@ class ICalTimeZoneTest {
 	}
 
 	private static void assertOffset(int expectedHours, int expectedMinutes, boolean expectedInDaylight, ICalTimeZone tz, int year, int month, int date, int hour, int minute, int second) {
+		UtcOffset expected = new UtcOffset(expectedHours >= 0, expectedHours, expectedMinutes);
+		assertOffset(expected, expectedInDaylight, tz, year, month, date, hour, minute, second);
+	}
+
+	private static void assertOffset(UtcOffset expected, boolean expectedInDaylight, ICalTimeZone tz, int year, int month, int date, int hour, int minute, int second) {
 		month -= 1;
 
-		UtcOffset expected = new UtcOffset(expectedHours >= 0, expectedHours, expectedMinutes);
 		int actualMillis = tz.getOffset(0, year, month, date, 0, ms(hour, minute, second));
 		UtcOffset actual = new UtcOffset(actualMillis);
 		assertEquals(expected, actual);
