@@ -69,11 +69,10 @@ public final class UtcOffset {
 	public static UtcOffset parse(String text) {
 		OffsetPattern pattern = new OffsetPattern(text);
 
-		boolean positive = pattern.positive();
-		int hourOffset = pattern.hour();
-		int minuteOffset = pattern.minute();
+		int sign = pattern.positive() ? 1 : -1;
+		long millis = hoursToMillis(pattern.hour()) + minutesToMillis(pattern.minute()) + secondsToMillis(pattern.second());
 
-		return new UtcOffset(positive, hourOffset, minuteOffset);
+		return new UtcOffset(sign * millis);
 	}
 
 	private static class OffsetPattern extends MatcherWrapper {
@@ -93,6 +92,10 @@ public final class UtcOffset {
 
 		public int minute() {
 			return parseIntOrZero(4);
+		}
+
+		public int second() {
+			return parseIntOrZero(6);
 		}
 	}
 
@@ -117,7 +120,8 @@ public final class UtcOffset {
 	/**
 	 * Converts this offset to its ISO string representation using "basic"
 	 * format.
-	 * @return the ISO string representation (e.g. "-0500")
+	 * @return the ISO string representation (e.g. "-0500", or "-002521" if
+	 * the offset has a seconds component)
 	 */
 	@Override
 	public String toString() {
@@ -136,6 +140,7 @@ public final class UtcOffset {
 		boolean positive = (millis >= 0);
 		long hour = Math.abs(millisToHours(millis));
 		long minute = Math.abs(millisToMinutes(millis));
+		long second = Math.abs(millisToSeconds(millis));
 
 		sb.append(positive ? '+' : '-');
 
@@ -152,6 +157,16 @@ public final class UtcOffset {
 			sb.append('0');
 		}
 		sb.append(minute);
+
+		if (second != 0) {
+			if (extended) {
+				sb.append(':');
+			}
+			if (second < 10) {
+				sb.append('0');
+			}
+			sb.append(second);
+		}
 
 		return sb.toString();
 	}
@@ -182,11 +197,19 @@ public final class UtcOffset {
 		return minutes * 60 * 1000;
 	}
 
+	private static long secondsToMillis(long seconds) {
+		return seconds * 1000;
+	}
+
 	private static long millisToHours(long millis) {
 		return millis / 1000 / 60 / 60;
 	}
 
 	private static long millisToMinutes(long millis) {
 		return (millis / 1000 / 60) % 60;
+	}
+
+	private static long millisToSeconds(long millis) {
+		return (millis / 1000) % 60;
 	}
 }

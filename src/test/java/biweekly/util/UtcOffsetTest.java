@@ -106,6 +106,30 @@ class UtcOffsetTest {
 	}
 
 	@Test
+	void parse_seconds() {
+		final long SECONDS = 1000;
+		final long MINUTES = 60 * SECONDS;
+
+		assertEquals(-(25 * MINUTES + 21 * SECONDS), UtcOffset.parse("-002521").getMillis());
+		assertEquals(-(25 * MINUTES + 21 * SECONDS), UtcOffset.parse("-00:25:21").getMillis());
+		assertEquals(5 * 60 * MINUTES + 30 * MINUTES + 15 * SECONDS, UtcOffset.parse("+053015").getMillis());
+		assertEquals(5 * 60 * MINUTES + 30 * MINUTES + 15 * SECONDS, UtcOffset.parse("+05:30:15").getMillis());
+	}
+
+	@Test
+	void toString_seconds() {
+		UtcOffset offset = new UtcOffset(-(25 * 60 * 1000 + 21 * 1000));
+		assertEquals("-002521", offset.toString(false));
+		assertEquals("-00:25:21", offset.toString(true));
+
+		offset = new UtcOffset(5 * 60 * 60 * 1000 + 30 * 60 * 1000 + 5 * 1000);
+		assertEquals("+053005", offset.toString(false));
+		assertEquals("+05:30:05", offset.toString(true));
+
+		assertEquals(offset, UtcOffset.parse(offset.toString()));
+	}
+
+	@Test
 	void parse_timezone() {
 		UtcOffset expected = new UtcOffset(true, 1, 0);
 		UtcOffset actual = UtcOffset.parse(buildTimezone(1, 0));
