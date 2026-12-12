@@ -39,8 +39,8 @@ import java.util.stream.Collectors;
  * Manages objects that are like enums in that they are constant, but unlike
  * enums in that new instances can be created during runtime. This class ensures
  * that all instances of a class are unique, so they can be safely compared
- * using "==" (provided their constructors are private). It mimics the
- * "case class" feature in Scala.
+ * using "==" (provided their constructors are private). It mimics the "case
+ * class" feature in Scala.
  * @author Michael Angstadt
  * 
  * @param <T> the class
@@ -82,7 +82,7 @@ public abstract class CaseClasses<T, V> {
 	 */
 	public T find(V value) {
 		checkInit();
-		return preDefined.stream().filter(obj -> matches(obj, value)).findFirst().orElse(null);
+		return findFirst(preDefined, value).orElse(null);
 	}
 
 	/**
@@ -98,15 +98,16 @@ public abstract class CaseClasses<T, V> {
 		}
 
 		synchronized (runtimeDefined) {
-			Optional<T> opt = runtimeDefined.stream().filter(obj -> matches(obj, value)).findFirst();
-			if (opt.isPresent()) {
-				return opt.get();
-			}
-
-			T created = create(value);
-			runtimeDefined.add(created);
-			return created;
+			return findFirst(runtimeDefined, value).orElseGet(() -> {
+				T created = create(value);
+				runtimeDefined.add(created);
+				return created;
+			});
 		}
+	}
+
+	private Optional<T> findFirst(Collection<T> collection, V value) {
+		return collection.stream().filter(obj -> matches(obj, value)).findFirst();
 	}
 
 	/**
