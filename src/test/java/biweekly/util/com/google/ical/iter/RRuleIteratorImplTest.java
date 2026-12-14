@@ -314,7 +314,42 @@ class RRuleIteratorImplTest {
 			new DateValueImpl(1997, 10, 2),
 			new DateValueImpl(1997, 10, 12)
 		};
-		
+
+		run(recur, start, expected);
+	}
+
+	@Test
+	void everyOtherDayByDay() {
+		Recurrence recur = new Recurrence.Builder(Frequency.DAILY)
+			.interval(2)
+			.byDay(DayOfWeek.TUESDAY)
+			.count(4)
+		.build();
+		DateValue start = new DateValueImpl(2021, 9, 12);
+		DateValue[] expected = {
+			new DateValueImpl(2021, 9, 14),
+			new DateValueImpl(2021, 9, 28),
+			new DateValueImpl(2021, 10, 12),
+			new DateValueImpl(2021, 10, 26)
+		};
+
+		run(recur, start, expected);
+	}
+
+	@Test
+	void every3DaysByMonthDay() {
+		Recurrence recur = new Recurrence.Builder(Frequency.DAILY)
+			.interval(3)
+			.byMonthDay(1)
+			.count(3)
+		.build();
+		DateValue start = new DateValueImpl(2021, 1, 1);
+		DateValue[] expected = {
+			new DateValueImpl(2021, 1, 1),
+			new DateValueImpl(2021, 4, 1),
+			new DateValueImpl(2021, 5, 1)
+		};
+
 		run(recur, start, expected);
 	}
 
