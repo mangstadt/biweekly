@@ -100,6 +100,22 @@ class ICalDateFormatTest {
 	}
 
 	@Test
+	void parseWithNonGregorianDefaultCalendar() {
+		Locale original = Locale.getDefault(Locale.Category.FORMAT);
+		try {
+			Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag("th-TH-u-ca-buddhist"));
+
+			Date expected = Date.from(java.time.Instant.parse("2024-02-29T07:01:30Z"));
+			assertEquals(expected, ICalDateFormat.parse("20240229T070130Z"));
+			assertEquals(expected, ICalDateFormat.parse("2024-02-29T10:01:30+03:00"));
+			assertEquals(expected, DateTimeComponents.parse("20240229T070130Z").toDate());
+			assertEquals(2024, new DateTimeComponents(expected, TimeZone.getTimeZone("UTC")).getYear());
+		} finally {
+			Locale.setDefault(Locale.Category.FORMAT, original);
+		}
+	}
+
+	@Test
 	void parse() {
 		Date date = date(2012, 7, 1);
 		Date datetime = date(2012, 7, 1, 8, 1, 30);

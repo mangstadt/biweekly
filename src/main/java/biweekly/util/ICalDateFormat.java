@@ -230,7 +230,7 @@ public enum ICalDateFormat {
 			return date;
 		}
 
-		Calendar c = Calendar.getInstance(timezone);
+		Calendar c = Calendar.getInstance(timezone, Locale.ROOT);
 		c.clear();
 
 		c.set(Calendar.YEAR, p.year());
