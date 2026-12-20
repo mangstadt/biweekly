@@ -78,7 +78,7 @@ public class ICalTimeZone extends TimeZone {
 	final List<Observance> sortedObservances;
 	private final int rawOffset;
 	private final TimeZone utc = TimeZone.getTimeZone("UTC");
-	private final Calendar utcCalendar = Calendar.getInstance(utc);
+	private final Calendar utcCalendar = Calendar.getInstance(utc, Locale.ROOT);
 
 	/**
 	 * Creates a new timezone based on an iCalendar VTIMEZONE component.
