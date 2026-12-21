@@ -2426,6 +2426,48 @@ class RRuleIteratorImplTest {
 	}
 
 	/**
+	 * When the instance picked by BYSETPOS falls on the first day of the week,
+	 * the next set must start with the following week, not later in the same
+	 * week.
+	 */
+	@Test
+	void weeklyBySetPosOnWeekStart() {
+		Recurrence recur = new Recurrence.Builder(Frequency.WEEKLY)
+			.byDay(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY)
+			.bySetPos(1)
+			.count(4)
+		.build();
+		DateValue start = new DateValueImpl(1997, 9, 8);
+		DateValue[] expected = {
+			new DateValueImpl(1997, 9, 8),
+			new DateValueImpl(1997, 9, 15),
+			new DateValueImpl(1997, 9, 22),
+			new DateValueImpl(1997, 9, 29)
+		};
+
+		run(recur, start, expected);
+	}
+
+	@Test
+	void weeklyBySetPosOnWeekStartSunday() {
+		Recurrence recur = new Recurrence.Builder(Frequency.WEEKLY)
+			.workweekStarts(DayOfWeek.SUNDAY)
+			.byDay(DayOfWeek.SUNDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY)
+			.bySetPos(1)
+			.count(4)
+		.build();
+		DateValue start = new DateValueImpl(1997, 9, 7);
+		DateValue[] expected = {
+			new DateValueImpl(1997, 9, 7),
+			new DateValueImpl(1997, 9, 14),
+			new DateValueImpl(1997, 9, 21),
+			new DateValueImpl(1997, 9, 28)
+		};
+
+		run(recur, start, expected);
+	}
+
+	/**
 	 * Generates a list of dates in between two given dates. Each date is one day
 	 * apart.
 	 * @param start the start date

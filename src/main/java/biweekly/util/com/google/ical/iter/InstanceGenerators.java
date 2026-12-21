@@ -197,7 +197,14 @@ class InstanceGenerators {
 							break;
 						case WEEKLY:
 							//consume because just incrementing date doesn't do anything
-							DateValue nextWeek = Util.nextWeekStart(builder.toDateTime(), wkst);
+							/*
+							 * Start from the next day because nextWeekStart()
+							 * returns the same date if it already falls on the
+							 * start of the week.
+							 */
+							DTBuilder nextDay = new DTBuilder(builder.toDate());
+							nextDay.day += 1;
+							DateValue nextWeek = Util.nextWeekStart(nextDay.toDate(), wkst);
 							do {
 								if (!serialInstanceGenerator.generate(builder)) {
 									return false;
