@@ -2391,13 +2391,6 @@ class RRuleIteratorImplTest {
 	}
 
 	/**
-	 * Generates a list of dates in between two given dates. Each date is one day
-	 * apart.
-	 * @param start the start date
-	 * @param end the end date
-	 * @return the list of dates (including the start and end dates)
-	 */
-	/**
 	 * When the instance picked by BYSETPOS falls on the first day of the week,
 	 * the next set must start with the following week, not later in the same
 	 * week.
@@ -2439,6 +2432,13 @@ class RRuleIteratorImplTest {
 		run(recur, start, expected);
 	}
 
+	/**
+	 * Generates a list of dates in between two given dates. Each date is one day
+	 * apart.
+	 * @param start the start date
+	 * @param end the end date
+	 * @return the list of dates (including the start and end dates)
+	 */
 	private static List<DateValue> dateRange(DateValue start, DateValue end) {
 		DTBuilder b = new DTBuilder(start);
 		List<DateValue> list = new ArrayList<>();
