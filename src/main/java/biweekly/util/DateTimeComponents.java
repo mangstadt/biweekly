@@ -246,7 +246,7 @@ public final class DateTimeComponents implements Comparable<DateTimeComponents>,
 	 * @param timezone the timezone the date-time components will be in
 	 */
 	public DateTimeComponents(Date date, TimeZone timezone) {
-		Calendar cal = Calendar.getInstance(timezone);
+		Calendar cal = Calendar.getInstance(timezone, Locale.ROOT);
 		cal.setTime(date);
 
 		year = cal.get(Calendar.YEAR);
@@ -370,7 +370,7 @@ public final class DateTimeComponents implements Comparable<DateTimeComponents>,
 	 * @return the date object
 	 */
 	public Date toDate(TimeZone timezone) {
-		return toDate(Calendar.getInstance(timezone));
+		return toDate(Calendar.getInstance(timezone, Locale.ROOT));
 	}
 
 	/**

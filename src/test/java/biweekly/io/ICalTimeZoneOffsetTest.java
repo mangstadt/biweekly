@@ -6,6 +6,9 @@ import static biweekly.util.TestUtils.vtimezoneNewYork;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.util.Date;
+import java.util.Locale;
 import java.util.TimeZone;
 
 import org.junit.jupiter.api.Test;
@@ -74,6 +77,23 @@ class ICalTimeZoneOffsetTest {
 		assertEquals(-4 * 3600000, tz.getOffset(utc(2014, 3, 9, 7, 0, 0).getTime()));
 		assertEquals(-4 * 3600000, tz.getOffset(utc(2014, 11, 2, 5, 59, 59).getTime()));
 		assertEquals(-5 * 3600000, tz.getOffset(utc(2014, 11, 2, 6, 0, 0).getTime()));
+	}
+
+	@Test
+	void daylight_saving_with_non_gregorian_default_calendar() {
+		Locale original = Locale.getDefault(Locale.Category.FORMAT);
+		try {
+			for (String tag : each("ja-JP-u-ca-japanese", "th-TH-u-ca-buddhist")) {
+				Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag(tag));
+				ICalTimeZone tz = new ICalTimeZone(vtimezoneNewYork());
+				Date summer = Date.from(Instant.parse("2024-06-15T16:00:00Z"));
+				assertEquals(summer, ICalDateFormat.parse("20240615T120000", tz), tag);
+				assertEquals(12, new DateTimeComponents(summer, tz).getHour(), tag);
+				assertEquals(Instant.parse("2024-03-08T17:00:00Z"), ICalDateFormat.parse("20240308T120000", tz).toInstant(), tag);
+			}
+		} finally {
+			Locale.setDefault(Locale.Category.FORMAT, original);
+		}
 	}
 
 	@Test
