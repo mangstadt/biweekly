@@ -281,6 +281,14 @@ public class RecurrenceIteratorFactory {
 			}
 			break;
 		case DAILY:
+			/*
+			 * The BYDAY and BYMONTHDAY generators produce every matching day,
+			 * which would ignore the interval. Generate every nth day instead
+			 * and let BYDAY and BYMONTHDAY filter those days.
+			 */
+			if (interval > 1 && (byDay.length > 0 || byMonthDay.length > 0)) {
+				dayGenerator = Generators.serialDayGenerator(interval, dtStart);
+			}
 			break;
 		case WEEKLY:
 			/*
