@@ -41,10 +41,10 @@ import biweekly.property.Geo;
  * @author Michael Angstadt
  */
 class GeoScribeTest extends ScribeTest<Geo> {
-	private final Geo withBoth = new Geo(12.34, 56.78);
-	private final Geo withLatitude = new Geo(12.34, null);
+	private final Geo withBoth = new Geo(1222.34, 56.78);
+	private final Geo withLatitude = new Geo(1222.34, null);
 	private final Geo withLongitude = new Geo(null, 56.78);
-	private final Geo withManyDecimals = new Geo(12.3444444444, 56.7777777777);
+	private final Geo withManyDecimals = new Geo(1222.3444444444, 56.7777777777);
 	private final Geo empty = new Geo(null, null);
 
 	public GeoScribeTest() {
@@ -53,21 +53,21 @@ class GeoScribeTest extends ScribeTest<Geo> {
 
 	@Test
 	void writeText() {
-		sensei.assertWriteText(withBoth).version(V1_0).run("12.34,56.78");
-		sensei.assertWriteText(withBoth).version(V2_0_DEPRECATED).run("12.34;56.78");
-		sensei.assertWriteText(withBoth).version(V2_0).run("12.34;56.78");
+		sensei.assertWriteText(withBoth).version(V1_0).run("1222.34,56.78");
+		sensei.assertWriteText(withBoth).version(V2_0_DEPRECATED).run("1222.34;56.78");
+		sensei.assertWriteText(withBoth).version(V2_0).run("1222.34;56.78");
 
-		sensei.assertWriteText(withLatitude).version(V1_0).run("12.34,0.0");
-		sensei.assertWriteText(withLatitude).version(V2_0_DEPRECATED).run("12.34;0.0");
-		sensei.assertWriteText(withLatitude).version(V2_0).run("12.34;0.0");
+		sensei.assertWriteText(withLatitude).version(V1_0).run("1222.34,0.0");
+		sensei.assertWriteText(withLatitude).version(V2_0_DEPRECATED).run("1222.34;0.0");
+		sensei.assertWriteText(withLatitude).version(V2_0).run("1222.34;0.0");
 
 		sensei.assertWriteText(withLongitude).version(V1_0).run("0.0,56.78");
 		sensei.assertWriteText(withLongitude).version(V2_0_DEPRECATED).run("0.0;56.78");
 		sensei.assertWriteText(withLongitude).version(V2_0).run("0.0;56.78");
 
-		sensei.assertWriteText(withManyDecimals).version(V1_0).run("12.344444,56.777778");
-		sensei.assertWriteText(withManyDecimals).version(V2_0_DEPRECATED).run("12.344444;56.777778");
-		sensei.assertWriteText(withManyDecimals).version(V2_0).run("12.344444;56.777778");
+		sensei.assertWriteText(withManyDecimals).version(V1_0).run("1222.344444,56.777778");
+		sensei.assertWriteText(withManyDecimals).version(V2_0_DEPRECATED).run("1222.344444;56.777778");
+		sensei.assertWriteText(withManyDecimals).version(V2_0).run("1222.344444;56.777778");
 
 		sensei.assertWriteText(empty).version(V1_0).run("0.0,0.0");
 		sensei.assertWriteText(empty).version(V2_0_DEPRECATED).run("0.0;0.0");
@@ -76,55 +76,55 @@ class GeoScribeTest extends ScribeTest<Geo> {
 
 	@Test
 	void parseText() {
-		sensei.assertParseText("12.34,56.78").versions(V1_0).run(has(12.34, 56.78));
-		sensei.assertParseText("12.34;56.78").versions(V1_0).cannotParse(20);
+		sensei.assertParseText("1222.34,56.78").versions(V1_0).run(has(1222.34, 56.78));
+		sensei.assertParseText("1222.34;56.78").versions(V1_0).cannotParse(20);
 
-		sensei.assertParseText("12.34;56.78").versions(V2_0_DEPRECATED, V2_0).run(has(12.34, 56.78));
-		sensei.assertParseText("12.34,56.78").versions(V2_0_DEPRECATED, V2_0).cannotParse(20);
+		sensei.assertParseText("1222.34;56.78").versions(V2_0_DEPRECATED, V2_0).run(has(1222.34, 56.78));
+		sensei.assertParseText("1222.34,56.78").versions(V2_0_DEPRECATED, V2_0).cannotParse(20);
 
 		sensei.assertParseText("invalid;56.78").versions(V2_0).cannotParse(21);
-		sensei.assertParseText("12.34;invalid").versions(V2_0).cannotParse(22);
-		sensei.assertParseText("12.34").cannotParse(20);
+		sensei.assertParseText("1222.34;invalid").versions(V2_0).cannotParse(22);
+		sensei.assertParseText("1222.34").cannotParse(20);
 		sensei.assertParseText("").cannotParse(20);
 	}
 
 	@Test
 	void writeXml() {
-		sensei.assertWriteXml(withBoth).run("<latitude>12.34</latitude><longitude>56.78</longitude>");
-		sensei.assertWriteXml(withLatitude).run("<latitude>12.34</latitude><longitude>0.0</longitude>");
+		sensei.assertWriteXml(withBoth).run("<latitude>1222.34</latitude><longitude>56.78</longitude>");
+		sensei.assertWriteXml(withLatitude).run("<latitude>1222.34</latitude><longitude>0.0</longitude>");
 		sensei.assertWriteXml(withLongitude).run("<latitude>0.0</latitude><longitude>56.78</longitude>");
-		sensei.assertWriteXml(withManyDecimals).run("<latitude>12.344444</latitude><longitude>56.777778</longitude>");
+		sensei.assertWriteXml(withManyDecimals).run("<latitude>1222.344444</latitude><longitude>56.777778</longitude>");
 		sensei.assertWriteXml(empty).run("<latitude>0.0</latitude><longitude>0.0</longitude>");
 	}
 
 	@Test
 	void parseXml() {
-		sensei.assertParseXml("<latitude>12.34</latitude><longitude>56.78</longitude>").run(has(12.34, 56.78));
+		sensei.assertParseXml("<latitude>1222.34</latitude><longitude>56.78</longitude>").run(has(1222.34, 56.78));
 		sensei.assertParseXml("<latitude>invalid</latitude><longitude>56.78</longitude>").cannotParse(21);
-		sensei.assertParseXml("<latitude>12.34</latitude><longitude>invalid</longitude>").cannotParse(22);
-		sensei.assertParseXml("<latitude>12.34</latitude>").cannotParse(23);
+		sensei.assertParseXml("<latitude>1222.34</latitude><longitude>invalid</longitude>").cannotParse(22);
+		sensei.assertParseXml("<latitude>1222.34</latitude>").cannotParse(23);
 		sensei.assertParseXml("<longitude>56.78</longitude>").cannotParse(23);
 		sensei.assertParseXml("").cannotParse(23);
 	}
 
 	@Test
 	void writeJson() {
-		sensei.assertWriteJson(withBoth).run(JCalValue.structured(12.34, 56.78));
-		sensei.assertWriteJson(withLatitude).run(JCalValue.structured(12.34, 0.0));
+		sensei.assertWriteJson(withBoth).run(JCalValue.structured(1222.34, 56.78));
+		sensei.assertWriteJson(withLatitude).run(JCalValue.structured(1222.34, 0.0));
 		sensei.assertWriteJson(withLongitude).run(JCalValue.structured(0.0, 56.78));
-		sensei.assertWriteJson(withManyDecimals).run(JCalValue.structured(12.3444444444, 56.7777777777));
+		sensei.assertWriteJson(withManyDecimals).run(JCalValue.structured(1222.3444444444, 56.7777777777));
 		sensei.assertWriteJson(empty).run(JCalValue.structured(0.0, 0.0));
 	}
 
 	@Test
 	void parseJson() {
-		sensei.assertParseJson(JCalValue.structured(12.34, 56.78)).run(has(12.34, 56.78));
+		sensei.assertParseJson(JCalValue.structured(1222.34, 56.78)).run(has(1222.34, 56.78));
 		sensei.assertParseJson(JCalValue.structured(null, 56.78)).run(has(null, 56.78));
-		sensei.assertParseJson(JCalValue.structured(12.34, null)).run(has(12.34, null));
+		sensei.assertParseJson(JCalValue.structured(1222.34, null)).run(has(1222.34, null));
 		sensei.assertParseJson(JCalValue.structured(null, null)).run(has(null, null));
 
 		sensei.assertParseJson(JCalValue.structured("invalid", 56.78)).cannotParse(21);
-		sensei.assertParseJson(JCalValue.structured(12.34, "invalid")).cannotParse(22);
+		sensei.assertParseJson(JCalValue.structured(1222.34, "invalid")).cannotParse(22);
 		sensei.assertParseJson("").run(has(null, null));
 	}
 
