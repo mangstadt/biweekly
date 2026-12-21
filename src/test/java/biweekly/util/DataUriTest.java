@@ -161,6 +161,13 @@ class DataUriTest {
 	}
 
 	@Test
+	void parse_missing_content_type_and_base64() {
+		DataUri expected = new DataUri("", "text");
+		DataUri actual = DataUri.parse("data:,text");
+		assertEquals(expected, actual);
+	}
+
+	@Test
 	void hasDataScheme() {
 		assertTrue(DataUri.hasDataScheme("data:foo"));
 		assertTrue(DataUri.hasDataScheme("data:"));
