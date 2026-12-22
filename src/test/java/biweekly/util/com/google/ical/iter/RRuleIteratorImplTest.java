@@ -1150,6 +1150,25 @@ class RRuleIteratorImplTest {
 	}
 
 	@Test
+	void everyOtherMonthByMonth() {
+		Recurrence recur = new Recurrence.Builder(Frequency.MONTHLY)
+			.interval(2)
+			.byMonth(1, 4, 7, 10)
+			.count(5)
+		.build();
+		DateValue start = new DateValueImpl(2026, 1, 1);
+		DateValue[] expected = {
+			new DateValueImpl(2026, 1, 1),
+			new DateValueImpl(2026, 7, 1),
+			new DateValueImpl(2027, 1, 1),
+			new DateValueImpl(2027, 7, 1),
+			new DateValueImpl(2028, 1, 1)
+		};
+
+		run(recur, start, expected);
+	}
+
+	@Test
 	void every3HoursFrom900AmTo500PmOnASpecificDay() {
 		Recurrence recur = new Recurrence.Builder(Frequency.HOURLY)
 			.interval(3)
@@ -2175,6 +2194,25 @@ class RRuleIteratorImplTest {
 			new DateTimeValueImpl(2011, 9, 9, 0, 30, 0),
 			new DateTimeValueImpl(2011, 9, 9, 6, 30, 0),
 			new DateTimeValueImpl(2011, 9, 9, 12, 30, 0)
+		};
+	
+		run(recur, start, expected);
+	}
+
+	@Test
+	void everyOtherHourByHour() {
+		Recurrence recur = new Recurrence.Builder(Frequency.HOURLY)
+			.interval(2)
+			.byHour(9, 10, 11, 12)
+			.count(5)
+		.build();
+		DateValue start = new DateTimeValueImpl(2026, 1, 5, 9, 0, 0);
+		DateValue[] expected = {
+			new DateTimeValueImpl(2026, 1, 5, 9, 0, 0),
+			new DateTimeValueImpl(2026, 1, 5, 11, 0, 0),
+			new DateTimeValueImpl(2026, 1, 6, 9, 0, 0),
+			new DateTimeValueImpl(2026, 1, 6, 11, 0, 0),
+			new DateTimeValueImpl(2026, 1, 7, 9, 0, 0)
 		};
 	
 		run(recur, start, expected);

@@ -276,7 +276,7 @@ public class RecurrenceIteratorFactory {
 			if (byHour.length == 0 || interval != 1) {
 				hourGenerator = Generators.serialHourGenerator(interval, dtStart);
 				if (byHour.length > 0) {
-					filters.add(Filters.byHourFilter(bySecond));
+					filters.add(Filters.byHourFilter(byHour));
 				}
 			}
 			break;
@@ -405,7 +405,17 @@ public class RecurrenceIteratorFactory {
 
 		//generator inference common to all periods
 		if (byMonth.length > 0) {
-			monthGenerator = Generators.byMonthGenerator(byMonth, start);
+			if (freq == Frequency.MONTHLY && interval > 1) {
+				/*
+				 * The BYMONTH generator produces every listed month, which
+				 * would ignore the interval. Generate every nth month instead
+				 * and let BYMONTH filter those months.
+				 */
+				monthGenerator = Generators.serialMonthGenerator(interval, dtStart);
+				filters.add(Filters.byMonthFilter(byMonth));
+			} else {
+				monthGenerator = Generators.byMonthGenerator(byMonth, start);
+			}
 		} else if (monthGenerator == null) {
 			monthGenerator = Generators.serialMonthGenerator(freq == Frequency.MONTHLY ? interval : 1, dtStart);
 		}
