@@ -5,6 +5,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.TimeZone;
@@ -118,7 +119,7 @@ public final class Google2445Utils {
 	 * @return the google-rfc-2445 object
 	 */
 	public static DateValue convert(ICalDate date, TimeZone timezone) {
-		Calendar c = Calendar.getInstance(timezone);
+		Calendar c = Calendar.getInstance(timezone, Locale.ROOT);
 		c.setTime(date);
 
 		/*
@@ -159,7 +160,7 @@ public final class Google2445Utils {
 	 * @return the converted object
 	 */
 	public static ICalDate convert(DateValue date, TimeZone timezone) {
-		Calendar c = Calendar.getInstance(timezone);
+		Calendar c = Calendar.getInstance(timezone, Locale.ROOT);
 		c.clear();
 		c.set(Calendar.YEAR, date.year());
 		c.set(Calendar.MONTH, date.month() - 1);

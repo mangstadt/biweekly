@@ -9,6 +9,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 
 import biweekly.ICalendar;
@@ -219,7 +220,7 @@ public abstract class StreamReader implements Closeable {
 
 		if (vcalTimezone != null) {
 			//vCal: parse floating dates according to the DAYLIGHT and TZ properties (which were converted to a VTIMEZONE component)
-			Calendar cal = Calendar.getInstance(vcalTimezone.getTimeZone());
+			Calendar cal = Calendar.getInstance(vcalTimezone.getTimeZone(), Locale.ROOT);
 			for (TimezonedDate timezonedDate : context.getFloatingDates()) {
 				reparseDateUnderDifferentTimezone(timezonedDate, cal);
 			}
@@ -231,7 +232,7 @@ public abstract class StreamReader implements Closeable {
 
 			//convert all floating dates to the default timezone
 			if (userChangedTheDefaultTimezone) {
-				Calendar cal = Calendar.getInstance(defaultTimezone);
+				Calendar cal = Calendar.getInstance(defaultTimezone, Locale.ROOT);
 				for (TimezonedDate timezonedDate : context.getFloatingDates()) {
 					reparseDateUnderDifferentTimezone(timezonedDate, cal);
 				}
@@ -276,7 +277,7 @@ public abstract class StreamReader implements Closeable {
 			 * Convert each date value to its timezone.
 			 */
 			TimeZone tz = (assignment == null) ? defaultTimezone : assignment.getTimeZone();
-			Calendar cal = Calendar.getInstance(tz);
+			Calendar cal = Calendar.getInstance(tz, Locale.ROOT);
 			for (TimezonedDate timezonedDate : values) {
 				reparseDateUnderDifferentTimezone(timezonedDate, cal);
 			}

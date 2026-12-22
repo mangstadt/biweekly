@@ -4,10 +4,14 @@ import static biweekly.util.TestUtils.date;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 
 import org.junit.jupiter.api.Test;
@@ -16,6 +20,8 @@ import biweekly.component.VEvent;
 import biweekly.property.ExceptionDates;
 import biweekly.property.ExceptionRule;
 import biweekly.property.RecurrenceDates;
+import biweekly.util.com.google.ical.values.DateTimeValueImpl;
+import biweekly.util.com.google.ical.values.DateValue;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -123,6 +129,50 @@ class Google2445UtilsTest {
 		//@formatter:on
 
 		assertIteratorEquals(expectedList, Google2445Utils.getDateIterator(event, TimeZone.getTimeZone("UTC")));
+	}
+
+	@Test
+	void getDateIterator_non_gregorian_default_calendar() {
+		Locale original = Locale.getDefault(Locale.Category.FORMAT);
+		try {
+			Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag("th-TH-u-ca-buddhist"));
+
+			VEvent event = new VEvent();
+			event.setDateStart(Date.from(Instant.parse("2016-03-25T14:00:00Z")));
+			event.setRecurrenceRule(new Recurrence.Builder(Frequency.DAILY).count(3).build());
+
+			//@formatter:off
+			List<Date> expectedList = Arrays.asList(
+				Date.from(Instant.parse("2016-03-25T14:00:00Z")),
+				Date.from(Instant.parse("2016-03-26T14:00:00Z")),
+				Date.from(Instant.parse("2016-03-27T14:00:00Z"))
+			);
+			//@formatter:on
+			assertIteratorEquals(expectedList, Google2445Utils.getDateIterator(event, TimeZone.getTimeZone("UTC")));
+
+			Date until = Date.from(LocalDate.of(2016, 3, 27).atStartOfDay(ZoneId.systemDefault()).toInstant());
+			event.setRecurrenceRule(new Recurrence.Builder(Frequency.DAILY).until(until, false).build());
+			assertIteratorEquals(expectedList.subList(0, 2), Google2445Utils.getDateIterator(event, TimeZone.getTimeZone("UTC")));
+		} finally {
+			Locale.setDefault(Locale.Category.FORMAT, original);
+		}
+	}
+
+	@Test
+	void convert_non_gregorian_default_calendar() {
+		Locale original = Locale.getDefault(Locale.Category.FORMAT);
+		try {
+			Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag("th-TH-u-ca-buddhist"));
+
+			TimeZone utc = TimeZone.getTimeZone("UTC");
+			Date date = Date.from(Instant.parse("2016-03-25T14:00:00Z"));
+			DateValue dateValue = new DateTimeValueImpl(2016, 3, 25, 14, 0, 0);
+
+			assertEquals(dateValue, Google2445Utils.convert(new ICalDate(date), utc));
+			assertEquals(date, Google2445Utils.convert(dateValue, utc));
+		} finally {
+			Locale.setDefault(Locale.Category.FORMAT, original);
+		}
 	}
 
 	private static <T> void assertIteratorEquals(List<T> expectedList, Iterator<T> actualIt) {
