@@ -52,7 +52,7 @@ public class DurationPropertyScribe extends ICalPropertyScribe<DurationProperty>
 	protected String _writeText(DurationProperty property, WriteContext context) {
 		Duration duration = property.getValue();
 		if (duration != null) {
-			return duration.toString();
+			return duration(duration);
 		}
 
 		return "";
@@ -70,7 +70,7 @@ public class DurationPropertyScribe extends ICalPropertyScribe<DurationProperty>
 
 		Duration duration = property.getValue();
 		if (duration != null) {
-			durationStr = duration.toString();
+			durationStr = duration(duration);
 		}
 
 		element.append(dataType(property, null), durationStr);
@@ -91,7 +91,7 @@ public class DurationPropertyScribe extends ICalPropertyScribe<DurationProperty>
 	protected JCalValue _writeJson(DurationProperty property, WriteContext context) {
 		Duration value = property.getValue();
 		if (value != null) {
-			return JCalValue.single(value.toString());
+			return JCalValue.single(duration(value));
 		}
 
 		return JCalValue.single("");

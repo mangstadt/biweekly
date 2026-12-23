@@ -58,8 +58,8 @@ class FreeBusyScribeTest extends ScribeTest<FreeBusy> {
 	private final String endStr = "20130611T144302Z";
 	private final String endStrExt = "2013-06-11T14:43:02Z";
 
-	private final Duration duration = Duration.ofHours(2);
-	private final String durationStr = duration.toString();
+	private final Duration duration = Duration.ofDays(15).plusHours(5).plusSeconds(20);
+	private final String durationStr = "P15DT5H0M20S";
 
 	private final FreeBusy withMultiple = new FreeBusy();
 	{

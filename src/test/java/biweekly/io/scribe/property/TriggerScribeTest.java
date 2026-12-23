@@ -47,10 +47,11 @@ class TriggerScribeTest extends ScribeTest<Trigger> {
 	private final String datetimeStrExt = "2013-06-11T12:43:02Z";
 
 	private final Duration duration = Duration.ofHours(2);
-	private final String durationStr = duration.toString();
+	private final String durationStr = "PT2H";
 
 	private final Trigger withDateTime = new Trigger(datetime);
 	private final Trigger withDuration = new Trigger(duration, Related.START);
+	private final Trigger withNegativeDuration = new Trigger(Duration.ofMinutes(-90), Related.START);
 	private final Trigger empty = new Trigger((Date) null);
 
 	public TriggerScribeTest() {
@@ -68,6 +69,7 @@ class TriggerScribeTest extends ScribeTest<Trigger> {
 	void writeText() {
 		sensei.assertWriteText(withDateTime).run(datetimeStr);
 		sensei.assertWriteText(withDuration).run(durationStr);
+		sensei.assertWriteText(withNegativeDuration).run("-PT1H30M");
 		sensei.assertWriteText(empty).run("");
 	}
 
@@ -83,6 +85,7 @@ class TriggerScribeTest extends ScribeTest<Trigger> {
 	void writeXml_date() {
 		sensei.assertWriteXml(withDateTime).run("<date-time>" + datetimeStrExt + "</date-time>");
 		sensei.assertWriteXml(withDuration).run("<duration>" + durationStr + "</duration>");
+		sensei.assertWriteXml(withNegativeDuration).run("<duration>-PT1H30M</duration>");
 		sensei.assertWriteXml(empty).run("<duration/>");
 	}
 
@@ -103,6 +106,7 @@ class TriggerScribeTest extends ScribeTest<Trigger> {
 	void writeJson_date() {
 		sensei.assertWriteJson(withDateTime).run(datetimeStrExt);
 		sensei.assertWriteJson(withDuration).run(durationStr);
+		sensei.assertWriteJson(withNegativeDuration).run("-PT1H30M");
 		sensei.assertWriteJson(empty).run("");
 	}
 

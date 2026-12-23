@@ -96,7 +96,7 @@ public class FreeBusyScribe extends ICalPropertyScribe<FreeBusy> {
 
 			Duration duration = period.getDuration();
 			if (duration != null) {
-				String durationStr = duration.toString();
+				String durationStr = duration(duration);
 				periodElement.append("duration", durationStr);
 			}
 		}
@@ -211,7 +211,7 @@ public class FreeBusyScribe extends ICalPropertyScribe<FreeBusy> {
 			String dateStr = date(end, property, context).extended(extended).write();
 			sb.append(dateStr);
 		} else if (period.getDuration() != null) {
-			sb.append(period.getDuration());
+			sb.append(duration(period.getDuration()));
 		}
 
 		return sb.toString();

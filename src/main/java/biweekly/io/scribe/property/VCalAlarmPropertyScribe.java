@@ -70,7 +70,7 @@ public abstract class VCalAlarmPropertyScribe<T extends VCalAlarmProperty> exten
 		values.add(value);
 
 		Duration snooze = property.getSnooze();
-		value = (snooze == null) ? "" : snooze.toString();
+		value = (snooze == null) ? "" : duration(snooze);
 		values.add(value);
 
 		Integer repeat = property.getRepeat();

@@ -51,7 +51,7 @@ public class RefreshIntervalScribe extends ICalPropertyScribe<RefreshInterval> {
 	protected String _writeText(RefreshInterval property, WriteContext context) {
 		Duration duration = property.getValue();
 		if (duration != null) {
-			return duration.toString();
+			return duration(duration);
 		}
 
 		return "";
@@ -69,7 +69,7 @@ public class RefreshIntervalScribe extends ICalPropertyScribe<RefreshInterval> {
 
 		Duration duration = property.getValue();
 		if (duration != null) {
-			durationStr = duration.toString();
+			durationStr = duration(duration);
 		}
 
 		element.append(dataType(property, null), durationStr);
@@ -90,7 +90,7 @@ public class RefreshIntervalScribe extends ICalPropertyScribe<RefreshInterval> {
 	protected JCalValue _writeJson(RefreshInterval property, WriteContext context) {
 		Duration value = property.getValue();
 		if (value != null) {
-			return JCalValue.single(value.toString());
+			return JCalValue.single(duration(value));
 		}
 
 		return JCalValue.single("");

@@ -62,7 +62,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 	protected String _writeText(Trigger property, WriteContext context) {
 		Duration duration = property.getDuration();
 		if (duration != null) {
-			return duration.toString();
+			return duration(duration);
 		}
 
 		Date date = property.getDate();
@@ -95,7 +95,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 	protected void _writeXml(Trigger property, XCalElement element, WriteContext context) {
 		Duration duration = property.getDuration();
 		if (duration != null) {
-			element.append(ICalDataType.DURATION, duration.toString());
+			element.append(ICalDataType.DURATION, duration(duration));
 			return;
 		}
 
@@ -139,7 +139,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 	protected JCalValue _writeJson(Trigger property, WriteContext context) {
 		Duration duration = property.getDuration();
 		if (duration != null) {
-			return JCalValue.single(duration.toString());
+			return JCalValue.single(duration(duration));
 		}
 
 		Date date = property.getDate();

@@ -38,7 +38,7 @@ import java.time.Duration;
  */
 class DurationPropertyScribeTest extends ScribeTest<DurationProperty> {
 	private final Duration duration = Duration.ofMinutes(90);
-	private final String durationStr = duration.toString();
+	private final String durationStr = "PT1H30M";
 
 	private final DurationProperty withDuration = new DurationProperty(duration);
 	private final DurationProperty empty = new DurationProperty((Duration) null);
@@ -71,6 +71,43 @@ class DurationPropertyScribeTest extends ScribeTest<DurationProperty> {
 		sensei.assertParseText("-P1W").run(negativeOneWeek);
 		sensei.assertParseXml("<duration>P2W</duration>").run(twoWeeks);
 		sensei.assertParseJson("P2W").run(twoWeeks);
+	}
+
+	@Test
+	void writeDurationFormat() {
+		//java.time.Duration.toString() does not follow the RFC 5545 format
+		assertWrite(Duration.ZERO, "PT0S");
+		assertWrite(Duration.ofSeconds(59), "PT59S");
+		assertWrite(Duration.ofSeconds(60), "PT1M");
+		assertWrite(Duration.ofMinutes(5).plusSeconds(20), "PT5M20S");
+		assertWrite(Duration.ofHours(23), "PT23H");
+		assertWrite(Duration.ofHours(5).plusSeconds(20), "PT5H0M20S");
+
+		//days
+		assertWrite(Duration.ofHours(24), "P1D");
+		assertWrite(Duration.ofDays(7), "P7D");
+		assertWrite(Duration.ofDays(1).plusMinutes(5), "P1DT5M");
+		assertWrite(Duration.ofDays(1).plusSeconds(20), "P1DT20S");
+		assertWrite(Duration.ofDays(15).plusHours(5).plusSeconds(20), "P15DT5H0M20S");
+
+		//negative
+		assertWrite(Duration.ofMinutes(-15), "-PT15M");
+		assertWrite(Duration.ofMinutes(-90), "-PT1H30M");
+		assertWrite(Duration.ofDays(-1), "-P1D");
+		assertWrite(Duration.ofDays(-15).minusHours(5).minusSeconds(20), "-P15DT5H0M20S");
+
+		//fractions of a second are dropped
+		assertWrite(Duration.ofMillis(1500), "PT1S");
+		assertWrite(Duration.ofMillis(-1500), "-PT1S");
+		assertWrite(Duration.ofMillis(500), "PT0S");
+		assertWrite(Duration.ofMillis(-500), "PT0S");
+	}
+
+	private void assertWrite(Duration duration, String expected) {
+		DurationProperty property = new DurationProperty(duration);
+		sensei.assertWriteText(property).run(expected);
+		sensei.assertWriteXml(property).run("<duration>" + expected + "</duration>");
+		sensei.assertWriteJson(property).run(expected);
 	}
 
 	@Test

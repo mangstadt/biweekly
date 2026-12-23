@@ -636,6 +636,60 @@ public abstract class ICalPropertyScribe<T extends ICalProperty> {
 	}
 
 	/**
+	 * <p>
+	 * Formats a duration as a string.
+	 * </p>
+	 * <p>
+	 * Unlike {@link Duration#toString}, this method outputs the RFC 5545
+	 * duration format, which has a single sign in front of the entire value
+	 * (e.g. "-PT1H30M" instead of "PT-1H-30M"), supports days, and does not
+	 * support fractions of a second (they are dropped).
+	 * </p>
+	 * @param duration the duration
+	 * @return the duration string (e.g. "-PT15M" or "P15DT5H0M20S")
+	 */
+	protected static String duration(Duration duration) {
+		long totalSeconds = duration.abs().getSeconds();
+		if (totalSeconds == 0) {
+			return "PT0S";
+		}
+
+		long days = totalSeconds / 60 / 60 / 24;
+		long hours = (totalSeconds / 60 / 60) % 24;
+		long minutes = (totalSeconds / 60) % 60;
+		long seconds = totalSeconds % 60;
+
+		StringBuilder sb = new StringBuilder();
+		if (duration.isNegative()) {
+			sb.append('-');
+		}
+		sb.append('P');
+
+		if (days > 0) {
+			sb.append(days).append('D');
+		}
+
+		if (hours > 0 || minutes > 0 || seconds > 0) {
+			sb.append('T');
+
+			if (hours > 0) {
+				sb.append(hours).append('H');
+			}
+
+			//minutes are required if there are both hours and seconds
+			if (minutes > 0 || (hours > 0 && seconds > 0)) {
+				sb.append(minutes).append('M');
+			}
+
+			if (seconds > 0) {
+				sb.append(seconds).append('S');
+			}
+		}
+
+		return sb.toString();
+	}
+
+	/**
 	 * Factory class for parsing dates.
 	 */
 	protected static class DateParser {

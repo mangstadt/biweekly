@@ -134,7 +134,7 @@ public class RecurrenceDatesScribe extends ICalPropertyScribe<RecurrenceDates> {
 
 				Duration duration = period.getDuration();
 				if (duration != null) {
-					periodElement.append("duration", duration.toString());
+					periodElement.append("duration", duration(duration));
 				}
 			}
 			return;
@@ -331,7 +331,7 @@ public class RecurrenceDatesScribe extends ICalPropertyScribe<RecurrenceDates> {
 		if (end != null) {
 			afterSlash = date(end, property, context).extended(extended).write();
 		} else if (duration != null) {
-			afterSlash = duration.toString();
+			afterSlash = duration(duration);
 		} else {
 			afterSlash = "";
 		}

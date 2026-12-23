@@ -57,7 +57,7 @@ class VCalAlarmPropertyScribeTest extends ScribeTest<VCalAlarmPropertyImpl> {
 	private final VCalAlarmPropertyImpl withValues = new VCalAlarmPropertyImpl("one", "two");
 	{
 		withValues.setRepeat(5);
-		withValues.setSnooze(Duration.ofMinutes(10));
+		withValues.setSnooze(Duration.ofDays(1));
 		withValues.setStart(start);
 	}
 
@@ -68,7 +68,7 @@ class VCalAlarmPropertyScribeTest extends ScribeTest<VCalAlarmPropertyImpl> {
 	@Test
 	void writeText() {
 		sensei.assertWriteText(empty).run(";;");
-		sensei.assertWriteText(withValues).run("20140101T010000Z;PT10M;5;one;two");
+		sensei.assertWriteText(withValues).run("20140101T010000Z;P1D;5;one;two");
 	}
 
 	@Test
@@ -96,7 +96,7 @@ class VCalAlarmPropertyScribeTest extends ScribeTest<VCalAlarmPropertyImpl> {
 		}
 
 		{
-			Sensei<VCalAlarmPropertyImpl>.ParseTextTest test = sensei.assertParseText("20140101T010000Z;PT10M;5;one;two");
+			Sensei<VCalAlarmPropertyImpl>.ParseTextTest test = sensei.assertParseText("20140101T010000Z;P1D;5;one;two");
 			DataModelConversionException e = assertThrows(DataModelConversionException.class, test::run);
 
 			assertEquals(withValues, e.getOriginalProperty());
