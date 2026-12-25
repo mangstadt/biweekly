@@ -45,6 +45,7 @@ import java.util.Calendar;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 import java.util.function.Predicate;
 
@@ -434,7 +435,7 @@ public class RecurrenceIteratorFactory {
 				untilUtc = Google2445Utils.convert(until, utc);
 			} else {
 				//treat the ICalDate object as a timezone-less, calendar date
-				Calendar c = Calendar.getInstance();
+				Calendar c = Calendar.getInstance(Locale.ROOT);
 				c.setTime(until);
 				untilUtc = new DateValueImpl( //@formatter:off
 					c.get(Calendar.YEAR),

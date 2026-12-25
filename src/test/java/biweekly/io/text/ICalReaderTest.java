@@ -9,6 +9,7 @@ import static biweekly.util.TestUtils.assertParseWarnings;
 import static biweekly.util.TestUtils.assertSize;
 import static biweekly.util.TestUtils.assertValidate;
 import static biweekly.util.TestUtils.assertVersion;
+import static biweekly.util.TestUtils.buildTimezone;
 import static biweekly.util.TestUtils.date;
 import static biweekly.util.TestUtils.utc;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,8 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.Writer;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.TimeZone;
 
 import org.junit.jupiter.api.Test;
@@ -1196,6 +1199,63 @@ class ICalReaderTest {
 
 		assertParseWarnings(reader);
 		assertNull(reader.readNext());
+	}
+
+	@Test
+	void dates_with_non_gregorian_default_calendar() throws Throwable {
+		Locale original = Locale.getDefault(Locale.Category.FORMAT);
+		try {
+			Locale.setDefault(Locale.Category.FORMAT, Locale.forLanguageTag("th-TH-u-ca-buddhist"));
+
+			//date with a timezone ID
+			{
+				//@formatter:off
+				String ical =
+				"BEGIN:VCALENDAR\r\n" +
+					"VERSION:2.0\r\n" +
+					"DTSTART;TZID=America/New_York:20140928T120000\r\n" +
+				"END:VCALENDAR\r\n";
+				//@formatter:on
+
+				ICalReader reader = new ICalReader(ical);
+				DateStart dtstart = reader.readNext().getProperty(DateStart.class);
+				assertEquals(Instant.parse("2014-09-28T16:00:00Z"), dtstart.getValue().toInstant());
+			}
+
+			//floating date with a different default timezone
+			{
+				//@formatter:off
+				String ical =
+				"BEGIN:VCALENDAR\r\n" +
+					"VERSION:2.0\r\n" +
+					"DTSTART:20140928T120000\r\n" +
+				"END:VCALENDAR\r\n";
+				//@formatter:on
+
+				ICalReader reader = new ICalReader(ical);
+				reader.setDefaultTimezone(buildTimezone(1, 0));
+				DateStart dtstart = reader.readNext().getProperty(DateStart.class);
+				assertEquals(Instant.parse("2014-09-28T11:00:00Z"), dtstart.getValue().toInstant());
+			}
+
+			//vCal floating date
+			{
+				//@formatter:off
+				String ical =
+				"BEGIN:VCALENDAR\r\n" +
+					"VERSION:1.0\r\n" +
+					"TZ:-0500\r\n" +
+					"DTSTART:20140928T120000\r\n" +
+				"END:VCALENDAR\r\n";
+				//@formatter:on
+
+				ICalReader reader = new ICalReader(ical);
+				DateStart dtstart = reader.readNext().getProperty(DateStart.class);
+				assertEquals(Instant.parse("2014-09-28T17:00:00Z"), dtstart.getValue().toInstant());
+			}
+		} finally {
+			Locale.setDefault(Locale.Category.FORMAT, original);
+		}
 	}
 
 	@Test
