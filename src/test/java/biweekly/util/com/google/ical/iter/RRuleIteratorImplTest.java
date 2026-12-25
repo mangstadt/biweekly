@@ -2249,6 +2249,57 @@ class RRuleIteratorImplTest {
 		run(recur, start, expected);
 	}
 
+	/**
+	 * When a BYMONTH or BYMONTHDAY value comes before the start date, a rule
+	 * that is more frequent than daily can generate more than a thousand
+	 * instances before reaching the start date. These must all be skipped,
+	 * and none of them may be returned.
+	 */
+	@Test
+	void subDailyRuleWithManyInstancesBeforeStart() {
+		DateValue start = new DateTimeValueImpl(2028, 6, 23, 3, 30, 0);
+
+		{
+			Recurrence recur = new Recurrence.Builder(Frequency.MINUTELY)
+				.byMonth(5)
+			.build();
+			DateValue[] expected = {
+				new DateTimeValueImpl(2029, 5, 1, 0, 0, 0),
+				new DateTimeValueImpl(2029, 5, 1, 0, 1, 0),
+				new DateTimeValueImpl(2029, 5, 1, 0, 2, 0)
+			};
+
+			run(recur, start, expected);
+		}
+
+		{
+			Recurrence recur = new Recurrence.Builder(Frequency.MINUTELY)
+				.byMonthDay(1)
+			.build();
+			DateValue[] expected = {
+				new DateTimeValueImpl(2028, 7, 1, 0, 0, 0),
+				new DateTimeValueImpl(2028, 7, 1, 0, 1, 0),
+				new DateTimeValueImpl(2028, 7, 1, 0, 2, 0)
+			};
+
+			run(recur, start, expected);
+		}
+
+		{
+			Recurrence recur = new Recurrence.Builder(Frequency.HOURLY)
+				.byMonth(5, 6)
+				.count(3)
+			.build();
+			DateValue[] expected = {
+				new DateTimeValueImpl(2028, 6, 23, 3, 30, 0),
+				new DateTimeValueImpl(2028, 6, 23, 4, 30, 0),
+				new DateTimeValueImpl(2028, 6, 23, 5, 30, 0)
+			};
+
+			run(recur, start, expected);
+		}
+	}
+
 	@Test
 	void monkeyBySecondSetPos() {
 		Recurrence recur = new Recurrence.Builder(Frequency.WEEKLY)
