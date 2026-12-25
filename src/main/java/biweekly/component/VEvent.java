@@ -46,6 +46,7 @@ import biweekly.property.Uid;
 import biweekly.property.Url;
 import biweekly.util.Google2445Utils;
 import biweekly.util.ICalDate;
+import biweekly.util.ICalDuration;
 import biweekly.util.Period;
 import biweekly.util.Recurrence;
 import biweekly.util.com.google.ical.compat.javautil.DateIterator;
@@ -889,6 +890,20 @@ public class VEvent extends ICalComponent {
 	 * p.94-5</a>
 	 */
 	public DurationProperty setDuration(Duration duration) {
+		return setDuration(ICalDuration.ofTimeOrNull(duration));
+	}
+
+	/**
+	 * Sets the duration of the event. This must NOT be set if a {@link DateEnd}
+	 * is defined.
+	 * @param duration the duration or null to remove
+	 * @return the property that was created
+	 * @see <a href="http://tools.ietf.org/html/rfc5545#page-99">RFC 5545
+	 * p.99</a>
+	 * @see <a href="http://tools.ietf.org/html/rfc2445#page-94">RFC 2445
+	 * p.94-5</a>
+	 */
+	public DurationProperty setDuration(ICalDuration duration) {
 		DurationProperty prop = (duration == null) ? null : new DurationProperty(duration);
 		setDuration(prop);
 		return prop;

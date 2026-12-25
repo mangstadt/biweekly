@@ -45,7 +45,7 @@ public final class Period {
 	 */
 	private final ICalDate startDate;
 	private final ICalDate endDate;
-	private final Duration duration;
+	private final ICalDuration duration;
 
 	/**
 	 * Creates a new time period.
@@ -81,6 +81,20 @@ public final class Period {
 		//@formatter:off
 		this(
 			(startDate == null) ? null : new ICalDate(startDate),
+			ICalDuration.ofTimeOrNull(duration)
+		);
+		//@formatter:on
+	}
+
+	/**
+	 * Creates a new time period.
+	 * @param startDate the start date
+	 * @param duration the length of time after the start date
+	 */
+	public Period(Date startDate, ICalDuration duration) {
+		//@formatter:off
+		this(
+			(startDate == null) ? null : new ICalDate(startDate),
 			duration
 		);
 		//@formatter:on
@@ -92,6 +106,15 @@ public final class Period {
 	 * @param duration the length of time after the start date
 	 */
 	public Period(ICalDate startDate, Duration duration) {
+		this(startDate, ICalDuration.ofTimeOrNull(duration));
+	}
+
+	/**
+	 * Creates a new time period.
+	 * @param startDate the start date
+	 * @param duration the length of time after the start date
+	 */
+	public Period(ICalDate startDate, ICalDuration duration) {
 		this.startDate = startDate;
 		this.duration = duration;
 		endDate = null;
@@ -128,7 +151,7 @@ public final class Period {
 	 * date was defined.
 	 * @return the duration or null if not set
 	 */
-	public Duration getDuration() {
+	public ICalDuration getDuration() {
 		return duration;
 	}
 

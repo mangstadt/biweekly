@@ -4,7 +4,6 @@ import static biweekly.ICalDataType.DATE;
 import static biweekly.ICalDataType.DATE_TIME;
 import static biweekly.ICalDataType.PERIOD;
 
-import java.time.Duration;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
 import java.util.List;
@@ -24,6 +23,7 @@ import biweekly.parameter.ICalParameters;
 import biweekly.property.RecurrenceDates;
 import biweekly.util.CopyOnModify;
 import biweekly.util.ICalDate;
+import biweekly.util.ICalDuration;
 import biweekly.util.Period;
 
 /*
@@ -132,7 +132,7 @@ public class RecurrenceDatesScribe extends ICalPropertyScribe<RecurrenceDates> {
 					periodElement.append("end", dateStr);
 				}
 
-				Duration duration = period.getDuration();
+				ICalDuration duration = period.getDuration();
 				if (duration != null) {
 					periodElement.append("duration", duration.toString());
 				}
@@ -235,7 +235,7 @@ public class RecurrenceDatesScribe extends ICalPropertyScribe<RecurrenceDates> {
 		}
 
 		try {
-			Duration duration = duration(afterSlash);
+			ICalDuration duration = ICalDuration.parse(afterSlash);
 			return new Period(start, duration);
 		} catch (DateTimeParseException e) {
 			throw new CannotParseException(14, afterSlash);
@@ -268,7 +268,7 @@ public class RecurrenceDatesScribe extends ICalPropertyScribe<RecurrenceDates> {
 		String durationStr = element.first("duration");
 		if (durationStr != null) {
 			try {
-				Duration duration = duration(durationStr);
+				ICalDuration duration = ICalDuration.parse(durationStr);
 				return new Period(start, duration);
 			} catch (DateTimeParseException e) {
 				throw new CannotParseException(12, durationStr);
@@ -327,7 +327,7 @@ public class RecurrenceDatesScribe extends ICalPropertyScribe<RecurrenceDates> {
 
 		String afterSlash;
 		Date end = period.getEndDate();
-		Duration duration = period.getDuration();
+		ICalDuration duration = period.getDuration();
 		if (end != null) {
 			afterSlash = date(end, property, context).extended(extended).write();
 		} else if (duration != null) {

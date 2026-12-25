@@ -932,7 +932,7 @@ class ICalReaderTest {
 			assertSize(valarm, 0, 5);
 			assertTrue(valarm.getAction().isAudio());
 			assertEquals(date(2014, 1, 1, 1, 0, 0), valarm.getTrigger().getDate());
-			assertEquals(Duration.ofMinutes(10), valarm.getDuration().getValue());
+			assertEquals(Duration.ofMinutes(10), valarm.getDuration().getValue().toDuration());
 			assertIntEquals(5, valarm.getRepeat().getValue());
 			assertEquals("http://example.com", valarm.getAttachments().get(0).getUri());
 		}
@@ -974,7 +974,7 @@ class ICalReaderTest {
 			assertSize(valarm, 0, 5);
 			assertTrue(valarm.getAction().isDisplay());
 			assertEquals(date(2014, 1, 1, 1, 0, 0), valarm.getTrigger().getDate());
-			assertEquals(Duration.ofMinutes(10), valarm.getDuration().getValue());
+			assertEquals(Duration.ofMinutes(10), valarm.getDuration().getValue().toDuration());
 			assertIntEquals(5, valarm.getRepeat().getValue());
 			assertEquals("display-text", valarm.getDescription().getValue());
 		}
@@ -1016,7 +1016,7 @@ class ICalReaderTest {
 			assertSize(valarm, 0, 6);
 			assertTrue(valarm.getAction().isEmail());
 			assertEquals(date(2014, 1, 1, 1, 0, 0), valarm.getTrigger().getDate());
-			assertEquals(Duration.ofMinutes(10), valarm.getDuration().getValue());
+			assertEquals(Duration.ofMinutes(10), valarm.getDuration().getValue().toDuration());
 			assertIntEquals(5, valarm.getRepeat().getValue());
 			assertEquals("note", valarm.getDescription().getValue());
 			assertEquals("jdoe@example.com", valarm.getAttendees().get(0).getEmail());
@@ -1059,7 +1059,7 @@ class ICalReaderTest {
 			assertSize(valarm, 0, 5);
 			assertTrue(valarm.getAction().isProcedure());
 			assertEquals(date(2014, 1, 1, 1, 0, 0), valarm.getTrigger().getDate());
-			assertEquals(Duration.ofMinutes(10), valarm.getDuration().getValue());
+			assertEquals(Duration.ofMinutes(10), valarm.getDuration().getValue().toDuration());
 			assertIntEquals(5, valarm.getRepeat().getValue());
 			assertEquals("file:///bin/ls", valarm.getDescription().getValue());
 		}
@@ -1680,7 +1680,7 @@ class ICalReaderTest {
 				assertEquals("audio/basic", attach.getFormatType());
 
 				assertIntEquals(4, alarm.getRepeat().getValue());
-				assertEquals(Duration.ofHours(1), alarm.getDuration().getValue());
+				assertEquals(Duration.ofHours(1), alarm.getDuration().getValue().toDuration());
 			}
 		}
 

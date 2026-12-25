@@ -1,6 +1,5 @@
 package biweekly.io.scribe.property;
 
-import java.time.Duration;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
 import java.util.EnumSet;
@@ -18,6 +17,7 @@ import biweekly.io.xml.XCalElement;
 import biweekly.parameter.ICalParameters;
 import biweekly.property.Trigger;
 import biweekly.util.ICalDate;
+import biweekly.util.ICalDuration;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -60,7 +60,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 
 	@Override
 	protected String _writeText(Trigger property, WriteContext context) {
-		Duration duration = property.getDuration();
+		ICalDuration duration = property.getDuration();
 		if (duration != null) {
 			return duration.toString();
 		}
@@ -83,7 +83,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 		}
 
 		try {
-			return new Trigger(duration(value), parameters.getRelated());
+			return new Trigger(ICalDuration.parse(value), parameters.getRelated());
 		} catch (DateTimeParseException e) {
 			//unable to parse duration
 		}
@@ -93,7 +93,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 
 	@Override
 	protected void _writeXml(Trigger property, XCalElement element, WriteContext context) {
-		Duration duration = property.getDuration();
+		ICalDuration duration = property.getDuration();
 		if (duration != null) {
 			element.append(ICalDataType.DURATION, duration.toString());
 			return;
@@ -114,7 +114,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 		String value = element.first(ICalDataType.DURATION);
 		if (value != null) {
 			try {
-				return new Trigger(duration(value), parameters.getRelated());
+				return new Trigger(ICalDuration.parse(value), parameters.getRelated());
 			} catch (DateTimeParseException e) {
 				throw new CannotParseException(26, value);
 			}
@@ -137,7 +137,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 
 	@Override
 	protected JCalValue _writeJson(Trigger property, WriteContext context) {
-		Duration duration = property.getDuration();
+		ICalDuration duration = property.getDuration();
 		if (duration != null) {
 			return JCalValue.single(duration.toString());
 		}
@@ -165,7 +165,7 @@ public class TriggerScribe extends ICalPropertyScribe<Trigger> {
 		}
 
 		try {
-			return new Trigger(duration(valueStr), parameters.getRelated());
+			return new Trigger(ICalDuration.parse(valueStr), parameters.getRelated());
 		} catch (DateTimeParseException e) {
 			throw new CannotParseException(25);
 		}

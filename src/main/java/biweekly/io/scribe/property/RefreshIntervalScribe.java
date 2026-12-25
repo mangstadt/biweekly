@@ -1,7 +1,5 @@
 package biweekly.io.scribe.property;
 
-import java.time.Duration;
-
 import com.github.mangstadt.vinnie.io.VObjectPropertyValues;
 
 import biweekly.ICalDataType;
@@ -12,6 +10,7 @@ import biweekly.io.json.JCalValue;
 import biweekly.io.xml.XCalElement;
 import biweekly.parameter.ICalParameters;
 import biweekly.property.RefreshInterval;
+import biweekly.util.ICalDuration;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -49,7 +48,7 @@ public class RefreshIntervalScribe extends ICalPropertyScribe<RefreshInterval> {
 
 	@Override
 	protected String _writeText(RefreshInterval property, WriteContext context) {
-		Duration duration = property.getValue();
+		ICalDuration duration = property.getValue();
 		if (duration != null) {
 			return duration.toString();
 		}
@@ -67,7 +66,7 @@ public class RefreshIntervalScribe extends ICalPropertyScribe<RefreshInterval> {
 	protected void _writeXml(RefreshInterval property, XCalElement element, WriteContext context) {
 		String durationStr = null;
 
-		Duration duration = property.getValue();
+		ICalDuration duration = property.getValue();
 		if (duration != null) {
 			durationStr = duration.toString();
 		}
@@ -88,7 +87,7 @@ public class RefreshIntervalScribe extends ICalPropertyScribe<RefreshInterval> {
 
 	@Override
 	protected JCalValue _writeJson(RefreshInterval property, WriteContext context) {
-		Duration value = property.getValue();
+		ICalDuration value = property.getValue();
 		if (value != null) {
 			return JCalValue.single(value.toString());
 		}
@@ -104,11 +103,11 @@ public class RefreshIntervalScribe extends ICalPropertyScribe<RefreshInterval> {
 
 	private RefreshInterval parse(String value) {
 		if (value == null) {
-			return new RefreshInterval((Duration) null);
+			return new RefreshInterval((ICalDuration) null);
 		}
 
 		try {
-			Duration duration = duration(value);
+			ICalDuration duration = ICalDuration.parse(value);
 			return new RefreshInterval(duration);
 		} catch (IllegalArgumentException e) {
 			throw new CannotParseException(18);

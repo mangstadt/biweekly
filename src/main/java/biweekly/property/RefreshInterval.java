@@ -2,6 +2,8 @@ package biweekly.property;
 
 import java.time.Duration;
 
+import biweekly.util.ICalDuration;
+
 /*
  Copyright (c) 2013-2024, Michael Angstadt
  All rights reserved.
@@ -48,12 +50,20 @@ import java.time.Duration;
  * href="http://tools.ietf.org/html/draft-ietf-calext-extensions-01#page-7">draft-ietf-calext-extensions-01
  * p.7</a>
  */
-public class RefreshInterval extends ValuedProperty<Duration> {
+public class RefreshInterval extends ValuedProperty<ICalDuration> {
 	/**
 	 * Creates a refresh interval property.
 	 * @param duration the duration value (e.g. "2 hours and 30 minutes")
 	 */
 	public RefreshInterval(Duration duration) {
+		super(ICalDuration.ofTimeOrNull(duration));
+	}
+
+	/**
+	 * Creates a refresh interval property.
+	 * @param duration the duration value (e.g. "2 hours and 30 minutes")
+	 */
+	public RefreshInterval(ICalDuration duration) {
 		super(duration);
 	}
 

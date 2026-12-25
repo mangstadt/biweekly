@@ -11,6 +11,7 @@ import biweekly.ICalVersion;
 import biweekly.ValidationWarning;
 import biweekly.component.ICalComponent;
 import biweekly.parameter.Related;
+import biweekly.util.ICalDuration;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -58,7 +59,7 @@ import biweekly.parameter.Related;
  * p.127-9</a>
  */
 public class Trigger extends ICalProperty {
-	private Duration duration;
+	private ICalDuration duration;
 	private Date date;
 
 	/**
@@ -67,6 +68,15 @@ public class Trigger extends ICalProperty {
 	 * @param related the date-time field that the duration is relative to
 	 */
 	public Trigger(Duration duration, Related related) {
+		setDuration(duration, related);
+	}
+
+	/**
+	 * Creates a trigger property.
+	 * @param duration the relative time
+	 * @param related the date-time field that the duration is relative to
+	 */
+	public Trigger(ICalDuration duration, Related related) {
 		setDuration(duration, related);
 	}
 
@@ -92,7 +102,7 @@ public class Trigger extends ICalProperty {
 	 * Gets the relative time at which the alarm will trigger.
 	 * @return the relative time or null if an absolute time is set
 	 */
-	public Duration getDuration() {
+	public ICalDuration getDuration() {
 		return duration;
 	}
 
@@ -102,6 +112,15 @@ public class Trigger extends ICalProperty {
 	 * @param related the date-time field that the duration is relative to
 	 */
 	public void setDuration(Duration duration, Related related) {
+		setDuration(ICalDuration.ofTimeOrNull(duration), related);
+	}
+	
+	/**
+	 * Sets a relative time at which the alarm will trigger.
+	 * @param duration the relative time
+	 * @param related the date-time field that the duration is relative to
+	 */
+	public void setDuration(ICalDuration duration, Related related) {
 		this.date = null;
 		this.duration = duration;
 		setRelated(related);

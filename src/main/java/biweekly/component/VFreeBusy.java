@@ -24,6 +24,7 @@ import biweekly.property.RequestStatus;
 import biweekly.property.Uid;
 import biweekly.property.Url;
 import biweekly.util.ICalDate;
+import biweekly.util.ICalDuration;
 import biweekly.util.Period;
 
 /*
@@ -572,6 +573,24 @@ public class VFreeBusy extends ICalComponent {
 	 * p.95-6</a>
 	 */
 	public FreeBusy addFreeBusy(FreeBusyType type, Date start, Duration duration) {
+		return addFreeBusy(type, start, ICalDuration.ofTimeOrNull(duration));
+	}
+	
+	/**
+	 * Adds a single time period for which the person is free or busy (for
+	 * example, "free" for 2 hours after 1pm). This method will look for an
+	 * existing property that has the given {@link FreeBusyType} and add the
+	 * time period to it, or create a new property is one cannot be found.
+	 * @param type the availability type (e.g. "free" or "busy")
+	 * @param start the start date-time
+	 * @param duration the length of time
+	 * @return the property that was created/modified
+	 * @see <a href="http://tools.ietf.org/html/rfc5545#page-100">RFC 5545
+	 * p.100-1</a>
+	 * @see <a href="http://tools.ietf.org/html/rfc2445#page-95">RFC 2445
+	 * p.95-6</a>
+	 */
+	public FreeBusy addFreeBusy(FreeBusyType type, Date start, ICalDuration duration) {
 		FreeBusy found = findByFreeBusyType(type);
 		found.getValues().add(new Period(start, duration));
 		return found;

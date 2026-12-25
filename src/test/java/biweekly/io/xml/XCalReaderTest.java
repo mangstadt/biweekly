@@ -978,7 +978,7 @@ class XCalReaderTest {
 				assertEquals(utc(2006, 2, 6, 0, 11, 21), event.getDateTimeStamp().getValue());
 				assertEquals(utc(2006, 1, 2, 17, 0, 0), event.getDateStart().getValue());
 				assertNull(event.getDateStart().getParameters().getTimezoneId());
-				assertEquals(Duration.ofHours(1), event.getDuration().getValue());
+				assertEquals(Duration.ofHours(1), event.getDuration().getValue().toDuration());
 
 				Recurrence rrule = event.getRecurrenceRule().getValue();
 				assertEquals(Frequency.DAILY, rrule.getFrequency());
@@ -1001,7 +1001,7 @@ class XCalReaderTest {
 				assertEquals(utc(2006, 2, 6, 0, 11, 21), event.getDateTimeStamp().getValue());
 				assertEquals(utc(2006, 1, 4, 19, 0, 0), event.getDateStart().getValue());
 				assertNull(event.getDateStart().getParameters().getTimezoneId());
-				assertEquals(Duration.ofHours(1), event.getDuration().getValue());
+				assertEquals(Duration.ofHours(1), event.getDuration().getValue().toDuration());
 
 				assertEquals(utc(2006, 1, 4, 17, 0, 0), event.getRecurrenceId().getValue());
 				assertNull(event.getRecurrenceId().getParameters().getTimezoneId());

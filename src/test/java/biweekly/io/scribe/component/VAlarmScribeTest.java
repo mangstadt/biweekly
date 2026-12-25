@@ -25,6 +25,7 @@ import biweekly.property.DisplayAlarm;
 import biweekly.property.EmailAlarm;
 import biweekly.property.ProcedureAlarm;
 import biweekly.property.Trigger;
+import biweekly.util.ICalDuration;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -89,7 +90,7 @@ class VAlarmScribeTest {
 		Duration duration = Duration.ofHours(1);
 
 		//empty trigger
-		Trigger trigger = new Trigger(null, null);
+		Trigger trigger = new Trigger((ICalDuration) null, null);
 		{
 			VAlarm alarm = new VAlarm(action, trigger);
 			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));

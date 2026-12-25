@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import biweekly.component.VAlarm;
+import biweekly.util.ICalDuration;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -49,7 +50,7 @@ import biweekly.component.VAlarm;
  */
 public class VCalAlarmProperty extends ICalProperty {
 	protected Date start;
-	protected Duration snooze;
+	protected ICalDuration snooze;
 	protected Integer repeat;
 
 	public VCalAlarmProperty() {
@@ -75,11 +76,15 @@ public class VCalAlarmProperty extends ICalProperty {
 		this.start = start;
 	}
 
-	public Duration getSnooze() {
+	public ICalDuration getSnooze() {
 		return snooze;
 	}
 
 	public void setSnooze(Duration snooze) {
+		setSnooze(ICalDuration.ofTimeOrNull(snooze));
+	}
+
+	public void setSnooze(ICalDuration snooze) {
 		this.snooze = snooze;
 	}
 

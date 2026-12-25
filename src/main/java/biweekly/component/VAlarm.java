@@ -18,6 +18,7 @@ import biweekly.property.DurationProperty;
 import biweekly.property.Repeat;
 import biweekly.property.Summary;
 import biweekly.property.Trigger;
+import biweekly.util.ICalDuration;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -424,6 +425,19 @@ public class VAlarm extends ICalComponent {
 	 * p.94-5</a>
 	 */
 	public DurationProperty setDuration(Duration duration) {
+		return setDuration(ICalDuration.ofTimeOrNull(duration));
+	}
+
+	/**
+	 * Sets the length of the pause between alarm repetitions.
+	 * @param duration the duration or null to remove
+	 * @return the property that was created
+	 * @see <a href="http://tools.ietf.org/html/rfc5545#page-99">RFC 5545
+	 * p.99</a>
+	 * @see <a href="http://tools.ietf.org/html/rfc2445#page-94">RFC 2445
+	 * p.94-5</a>
+	 */
+	public DurationProperty setDuration(ICalDuration duration) {
 		DurationProperty prop = (duration == null) ? null : new DurationProperty(duration);
 		setDuration(prop);
 		return prop;
@@ -483,6 +497,20 @@ public class VAlarm extends ICalComponent {
 	 * p.126-7</a>
 	 */
 	public void setRepeat(int count, Duration pauseDuration) {
+		setRepeat(count, ICalDuration.ofTimeOrNull(pauseDuration));
+	}
+
+	/**
+	 * Sets the repetition information for the alarm.
+	 * @param count the repeat count (e.g. "2" to repeat it two more times after
+	 * it was initially triggered, for a total of three times)
+	 * @param pauseDuration the length of the pause between repeats
+	 * @see <a href="http://tools.ietf.org/html/rfc5545#page-133">RFC 5545
+	 * p.133</a>
+	 * @see <a href="http://tools.ietf.org/html/rfc2445#page-126">RFC 2445
+	 * p.126-7</a>
+	 */
+	public void setRepeat(int count, ICalDuration pauseDuration) {
 		Repeat repeat = new Repeat(count);
 		DurationProperty duration = new DurationProperty(pauseDuration);
 		setRepeat(repeat);

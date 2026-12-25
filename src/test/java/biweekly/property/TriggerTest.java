@@ -61,7 +61,7 @@ class TriggerTest {
 		Duration duration = Duration.ofHours(1);
 		property = new Trigger(duration, Related.START);
 		assertNull(property.getDate());
-		assertEquals(duration, property.getDuration());
+		assertEquals(duration, property.getDuration().toDuration());
 		assertEquals(Related.START, property.getRelated());
 	}
 
@@ -78,12 +78,12 @@ class TriggerTest {
 		Duration duration = Duration.ofHours(1);
 		property.setDuration(duration, Related.START);
 		assertNull(property.getDate());
-		assertEquals(duration, property.getDuration());
+		assertEquals(duration, property.getDuration().toDuration());
 		assertEquals(Related.START, property.getRelated());
 
 		property.setRelated(Related.END);
 		assertNull(property.getDate());
-		assertEquals(duration, property.getDuration());
+		assertEquals(duration, property.getDuration().toDuration());
 		assertEquals(Related.END, property.getRelated());
 
 		property.setDate(date);

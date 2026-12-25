@@ -42,6 +42,7 @@ import biweekly.property.RefreshInterval;
 import biweekly.property.Source;
 import biweekly.property.Uid;
 import biweekly.property.Url;
+import biweekly.util.ICalDuration;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -732,6 +733,19 @@ public class ICalendar extends ICalComponent {
 	 * p.7</a>
 	 */
 	public RefreshInterval setRefreshInterval(Duration refreshInterval) {
+		return setRefreshInterval(ICalDuration.ofTimeOrNull(refreshInterval));
+	}
+
+	/**
+	 * Sets the suggested minimum polling interval for checking for updates to
+	 * the calendar data.
+	 * @param refreshInterval the refresh interval or null to remove
+	 * @return the property object that was created
+	 * @see <a
+	 * href="http://tools.ietf.org/html/draft-ietf-calext-extensions-01#page-7">draft-ietf-calext-extensions-01
+	 * p.7</a>
+	 */
+	public RefreshInterval setRefreshInterval(ICalDuration refreshInterval) {
 		RefreshInterval property = (refreshInterval == null) ? null : new RefreshInterval(refreshInterval);
 		setRefreshInterval(property);
 		return property;

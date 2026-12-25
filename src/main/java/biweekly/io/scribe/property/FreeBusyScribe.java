@@ -1,6 +1,5 @@
 package biweekly.io.scribe.property;
 
-import java.time.Duration;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
 import java.util.EnumSet;
@@ -22,6 +21,7 @@ import biweekly.io.xml.XCalElement;
 import biweekly.parameter.ICalParameters;
 import biweekly.property.FreeBusy;
 import biweekly.util.ICalDate;
+import biweekly.util.ICalDuration;
 import biweekly.util.Period;
 
 /*
@@ -94,7 +94,7 @@ public class FreeBusyScribe extends ICalPropertyScribe<FreeBusy> {
 				periodElement.append("end", dateStr);
 			}
 
-			Duration duration = period.getDuration();
+			ICalDuration duration = period.getDuration();
 			if (duration != null) {
 				String durationStr = duration.toString();
 				periodElement.append("duration", durationStr);
@@ -121,7 +121,7 @@ public class FreeBusyScribe extends ICalPropertyScribe<FreeBusy> {
 				continue;
 			}
 
-			Duration duration = parseDuration(periodElement);
+			ICalDuration duration = parseDuration(periodElement);
 			if (duration != null) {
 				property.getValues().add(new Period(start, duration));
 				context.addDate(start, property, parameters);
@@ -161,14 +161,14 @@ public class FreeBusyScribe extends ICalPropertyScribe<FreeBusy> {
 		}
 	}
 
-	private Duration parseDuration(XCalElement periodElement) {
+	private ICalDuration parseDuration(XCalElement periodElement) {
 		String durationStr = periodElement.first("duration");
 		if (durationStr == null) {
 			return null;
 		}
 
 		try {
-			return duration(durationStr);
+			return ICalDuration.parse(durationStr);
 		} catch (DateTimeParseException e) {
 			throw new CannotParseException(12, durationStr);
 		}
@@ -260,7 +260,7 @@ public class FreeBusyScribe extends ICalPropertyScribe<FreeBusy> {
 		} catch (IllegalArgumentException e) {
 			//try to parse as a duration
 			try {
-				Duration duration = duration(endStr);
+				ICalDuration duration = ICalDuration.parse(endStr);
 				return new Period(start, duration);
 			} catch (DateTimeParseException e2) {
 				throw new CannotParseException(14, endStr);

@@ -1,6 +1,5 @@
 package biweekly.io.scribe.property;
 
-import java.time.Duration;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Date;
@@ -22,6 +21,7 @@ import biweekly.parameter.ICalParameters;
 import biweekly.property.Action;
 import biweekly.property.Trigger;
 import biweekly.property.VCalAlarmProperty;
+import biweekly.util.ICalDuration;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -69,7 +69,7 @@ public abstract class VCalAlarmPropertyScribe<T extends VCalAlarmProperty> exten
 		String value = date(start, property, context).extended(false).write();
 		values.add(value);
 
-		Duration snooze = property.getSnooze();
+		ICalDuration snooze = property.getSnooze();
 		value = (snooze == null) ? "" : snooze.toString();
 		values.add(value);
 
@@ -97,9 +97,9 @@ public abstract class VCalAlarmPropertyScribe<T extends VCalAlarmProperty> exten
 		}
 
 		next = next(it);
-		Duration snooze;
+		ICalDuration snooze;
 		try {
-			snooze = (next == null) ? null : duration(next);
+			snooze = (next == null) ? null : ICalDuration.parse(next);
 		} catch (DateTimeParseException e) {
 			throw new CannotParseException(26, next);
 		}

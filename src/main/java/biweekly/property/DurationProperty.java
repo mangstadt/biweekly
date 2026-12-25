@@ -5,6 +5,7 @@ import java.time.Duration;
 import biweekly.component.VAlarm;
 import biweekly.component.VEvent;
 import biweekly.component.VTodo;
+import biweekly.util.ICalDuration;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -58,12 +59,20 @@ import biweekly.component.VTodo;
  * @see <a href="http://tools.ietf.org/html/rfc5545#page-99">RFC 5545 p.99</a>
  * @see <a href="http://tools.ietf.org/html/rfc2445#page-94">RFC 2445 p.94-5</a>
  */
-public class DurationProperty extends ValuedProperty<Duration> {
+public class DurationProperty extends ValuedProperty<ICalDuration> {
 	/**
 	 * Creates a duration property.
 	 * @param duration the duration value (e.g. "2 hours and 30 minutes")
 	 */
 	public DurationProperty(Duration duration) {
+		super(ICalDuration.ofTimeOrNull(duration));
+	}
+
+	/**
+	 * Creates a duration property.
+	 * @param duration the duration value (e.g. "2 hours and 30 minutes")
+	 */
+	public DurationProperty(ICalDuration duration) {
 		super(duration);
 	}
 

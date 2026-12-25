@@ -1,6 +1,5 @@
 package biweekly.io.scribe.property;
 
-import java.time.Duration;
 import java.time.format.DateTimeParseException;
 
 import com.github.mangstadt.vinnie.io.VObjectPropertyValues;
@@ -13,6 +12,7 @@ import biweekly.io.json.JCalValue;
 import biweekly.io.xml.XCalElement;
 import biweekly.parameter.ICalParameters;
 import biweekly.property.DurationProperty;
+import biweekly.util.ICalDuration;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -50,7 +50,7 @@ public class DurationPropertyScribe extends ICalPropertyScribe<DurationProperty>
 
 	@Override
 	protected String _writeText(DurationProperty property, WriteContext context) {
-		Duration duration = property.getValue();
+		ICalDuration duration = property.getValue();
 		if (duration != null) {
 			return duration.toString();
 		}
@@ -68,7 +68,7 @@ public class DurationPropertyScribe extends ICalPropertyScribe<DurationProperty>
 	protected void _writeXml(DurationProperty property, XCalElement element, WriteContext context) {
 		String durationStr = null;
 
-		Duration duration = property.getValue();
+		ICalDuration duration = property.getValue();
 		if (duration != null) {
 			durationStr = duration.toString();
 		}
@@ -89,7 +89,7 @@ public class DurationPropertyScribe extends ICalPropertyScribe<DurationProperty>
 
 	@Override
 	protected JCalValue _writeJson(DurationProperty property, WriteContext context) {
-		Duration value = property.getValue();
+		ICalDuration value = property.getValue();
 		if (value != null) {
 			return JCalValue.single(value.toString());
 		}
@@ -105,11 +105,11 @@ public class DurationPropertyScribe extends ICalPropertyScribe<DurationProperty>
 
 	private DurationProperty parse(String value) {
 		if (value == null) {
-			return new DurationProperty((Duration) null);
+			return new DurationProperty((ICalDuration) null);
 		}
 
 		try {
-			Duration duration = duration(value);
+			ICalDuration duration = ICalDuration.parse(value);
 			return new DurationProperty(duration);
 		} catch (DateTimeParseException e) {
 			throw new CannotParseException(18);
