@@ -132,6 +132,16 @@ class Filters {
 	}
 
 	/**
+	 * Constructs a month filter based on a BYMONTH rule.
+	 * @param months months of the year (values must be in range [1,12])
+	 * @return the filter
+	 */
+	static Predicate<DateValue> byMonthFilter(int[] months) {
+		int monthsByBit = byBitInt(months);
+		return date -> (monthsByBit & (1 << date.month())) != 0;
+	}
+
+	/**
 	 * Constructs a day filter based on a BYDAY rule.
 	 * @param monthDays days of the month (values must be in range [-31,31])
 	 * @return the filter
