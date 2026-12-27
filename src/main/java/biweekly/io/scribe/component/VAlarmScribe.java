@@ -27,6 +27,7 @@ import biweekly.property.VCalAlarmProperty;
 import biweekly.property.ValuedProperty;
 import biweekly.util.ContentId;
 import biweekly.util.ICalDuration;
+import biweekly.util.StringUtils;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -154,7 +155,10 @@ public class VAlarmScribe extends ICalComponentScribe<VAlarm> {
 			Attachment firstAttachment = attachments.get(0);
 
 			String formatType = firstAttachment.getFormatType();
-			aalarm.setParameter("TYPE", formatType);
+			if (formatType != null) {
+				String type = removeAudioIfPresent(formatType);
+				aalarm.setParameter("TYPE", type);
+			}
 
 			byte[] data = firstAttachment.getData();
 			if (data != null) {
@@ -173,6 +177,11 @@ public class VAlarmScribe extends ICalComponentScribe<VAlarm> {
 		}
 
 		return aalarm;
+	}
+
+	private static String removeAudioIfPresent(String formatType) {
+		String subType = StringUtils.afterPrefixIgnoreCase(formatType, "audio/");
+		return (subType == null) ? formatType : subType;
 	}
 
 	private static DisplayAlarm createDisplayAlarm(VAlarm valarm) {

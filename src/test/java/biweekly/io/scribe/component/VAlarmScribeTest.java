@@ -266,6 +266,7 @@ class VAlarmScribeTest {
 	void checkForDataModelConversions_AudioAlarm() {
 		Action action = Action.audio();
 
+		//no attachment
 		{
 			VAlarm alarm = new VAlarm(action, new Trigger(date));
 			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));
@@ -280,11 +281,11 @@ class VAlarmScribeTest {
 		//empty attachment
 		{
 			VAlarm alarm = new VAlarm(action, new Trigger(date));
-			alarm.addAttachment(new Attachment("image/png", (String) null));
+			alarm.addAttachment(new Attachment("audio/mpeg", (String) null));
 			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));
 
 			AudioAlarm expected = new AudioAlarm();
-			expected.setType("image/png");
+			expected.setType("mpeg");
 			expected.setStart(date);
 			assertNull(e.getOriginalProperty());
 			assertEquals(Arrays.asList(expected), e.getProperties());
@@ -294,11 +295,11 @@ class VAlarmScribeTest {
 		//data attachment
 		{
 			VAlarm alarm = new VAlarm(action, new Trigger(date));
-			alarm.addAttachment(new Attachment("image/png", new byte[0]));
+			alarm.addAttachment(new Attachment("audio/mpeg", new byte[0]));
 			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));
 
 			AudioAlarm expected = new AudioAlarm();
-			expected.setType("image/png");
+			expected.setType("mpeg");
 			expected.setData(new byte[0]);
 			expected.setStart(date);
 			assertNull(e.getOriginalProperty());
@@ -309,11 +310,11 @@ class VAlarmScribeTest {
 		//uri attachment
 		{
 			VAlarm alarm = new VAlarm(action, new Trigger(date));
-			alarm.addAttachment(new Attachment("image/png", "uri"));
+			alarm.addAttachment(new Attachment("audio/mpeg", "uri"));
 			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));
 
 			AudioAlarm expected = new AudioAlarm();
-			expected.setType("image/png");
+			expected.setType("mpeg");
 			expected.setUri("uri");
 			expected.setStart(date);
 			assertNull(e.getOriginalProperty());
@@ -324,12 +325,67 @@ class VAlarmScribeTest {
 		//CID attachment
 		{
 			VAlarm alarm = new VAlarm(action, new Trigger(date));
-			alarm.addAttachment(new Attachment("image/png", "cid:id"));
+			alarm.addAttachment(new Attachment("audio/mpeg", "cid:id"));
+			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));
+
+			AudioAlarm expected = new AudioAlarm();
+			expected.setType("mpeg");
+			expected.setContentId("id");
+			expected.setStart(date);
+			assertNull(e.getOriginalProperty());
+			assertEquals(Arrays.asList(expected), e.getProperties());
+			assertEquals(Arrays.asList(), e.getComponents());
+		}
+		
+		//null format type
+		{
+			VAlarm alarm = new VAlarm(action, new Trigger(date));
+			alarm.addAttachment(new Attachment(null, (String) null));
+			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));
+
+			AudioAlarm expected = new AudioAlarm();
+			expected.setStart(date);
+			assertNull(e.getOriginalProperty());
+			assertEquals(Arrays.asList(expected), e.getProperties());
+			assertEquals(Arrays.asList(), e.getComponents());
+		}
+
+		//format type case-insensitive
+		{
+			VAlarm alarm = new VAlarm(action, new Trigger(date));
+			alarm.addAttachment(new Attachment("Audio/Mpeg", (String) null));
+			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));
+
+			AudioAlarm expected = new AudioAlarm();
+			expected.setType("Mpeg");
+			expected.setStart(date);
+			assertNull(e.getOriginalProperty());
+			assertEquals(Arrays.asList(expected), e.getProperties());
+			assertEquals(Arrays.asList(), e.getComponents());
+		}
+
+		//format type not a full MIME content type
+		{
+			VAlarm alarm = new VAlarm(action, new Trigger(date));
+			alarm.addAttachment(new Attachment("mpeg", (String) null));
+			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));
+
+			AudioAlarm expected = new AudioAlarm();
+			expected.setType("mpeg");
+			expected.setStart(date);
+			assertNull(e.getOriginalProperty());
+			assertEquals(Arrays.asList(expected), e.getProperties());
+			assertEquals(Arrays.asList(), e.getComponents());
+		}
+
+		//format type is non-audio
+		{
+			VAlarm alarm = new VAlarm(action, new Trigger(date));
+			alarm.addAttachment(new Attachment("image/png", (String) null));
 			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));
 
 			AudioAlarm expected = new AudioAlarm();
 			expected.setType("image/png");
-			expected.setContentId("id");
 			expected.setStart(date);
 			assertNull(e.getOriginalProperty());
 			assertEquals(Arrays.asList(expected), e.getProperties());
