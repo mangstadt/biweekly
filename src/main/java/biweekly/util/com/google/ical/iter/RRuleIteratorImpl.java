@@ -182,6 +182,15 @@ final class RRuleIteratorImpl implements RecurrenceIterator {
 			done = true;
 		}
 
+		/*
+		 * Skip over any instances that come before dtStart. Rules that are
+		 * more frequent than daily can have many of them (for example, every
+		 * minute of an earlier month listed in BYMONTH), so only count the
+		 * instances that do not move forward against the work limit. The ones
+		 * that do move forward will reach dtStart eventually.
+		 */
+		DateValue dtStartUtc = TimeUtils.toUtc(dtStart, tzid);
+		DateValue lastSkipped = null;
 		while (!done) {
 			pendingUtc = generateInstance();
 			if (pendingUtc == null) {
@@ -189,7 +198,7 @@ final class RRuleIteratorImpl implements RecurrenceIterator {
 				break;
 			}
 
-			if (pendingUtc.compareTo(TimeUtils.toUtc(dtStart, tzid)) >= 0) {
+			if (pendingUtc.compareTo(dtStartUtc) >= 0) {
 				/*
 				 * We only apply the condition to the ones past dtStart to avoid
 				 * counting useless instances.
@@ -201,10 +210,18 @@ final class RRuleIteratorImpl implements RecurrenceIterator {
 				break;
 			}
 
-			if (--initWorkLimit == 0) {
+			/*
+			 * Compare local times, which always move forward, unlike UTC times
+			 * around daylight savings shifts.
+			 */
+			DateValue skipped = builder.toDateTime();
+			if (lastSkipped != null && skipped.compareTo(lastSkipped) <= 0 && --initWorkLimit == 0) {
+				//never return an instance that comes before dtStart
 				done = true;
+				pendingUtc = null;
 				break;
 			}
+			lastSkipped = skipped;
 		}
 	}
 
