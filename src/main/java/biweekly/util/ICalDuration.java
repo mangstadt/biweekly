@@ -267,21 +267,19 @@ public class ICalDuration {
 			long minutes = (totalSeconds / 60) % 60;
 			long seconds = totalSeconds % 60;
 
-			if (hours > 0 || minutes > 0 || seconds > 0) {
-				sb.append('T');
+			sb.append('T');
 
-				if (hours > 0) {
-					sb.append(hours).append('H');
-				}
+			if (hours > 0) {
+				sb.append(hours).append('H');
+			}
 
-				//minutes are required if there are both hours and seconds
-				if (minutes > 0 || (hours > 0 && seconds > 0)) {
-					sb.append(minutes).append('M');
-				}
+			//minutes are required if there are both hours and seconds
+			if (minutes > 0 || (hours > 0 && seconds > 0)) {
+				sb.append(minutes).append('M');
+			}
 
-				if (seconds > 0) {
-					sb.append(seconds).append('S');
-				}
+			if (seconds > 0) {
+				sb.append(seconds).append('S');
 			}
 		}
 
