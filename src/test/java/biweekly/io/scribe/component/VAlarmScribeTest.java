@@ -337,6 +337,25 @@ class VAlarmScribeTest {
 		}
 	}
 
+	/*
+	 * Reading vCal adds the "audio/" prefix to the TYPE value, so it must not be
+	 * written, or it is repeated on every round trip.
+	 */
+	@Test
+	void checkForDataModelConversions_AudioAlarm_audio_format_type() {
+		for (String formatType : new String[] { "audio/wave", "Audio/wave" }) {
+			VAlarm alarm = new VAlarm(Action.audio(), new Trigger(date));
+			alarm.addAttachment(new Attachment(formatType, "uri"));
+			DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, null, V1_0));
+
+			AudioAlarm expected = new AudioAlarm();
+			expected.setType("wave");
+			expected.setUri("uri");
+			expected.setStart(date);
+			assertEquals(Arrays.asList(expected), e.getProperties());
+		}
+	}
+
 	@Test
 	void checkForDataModelConversions_DisplayAlarm() {
 		Action action = Action.display();

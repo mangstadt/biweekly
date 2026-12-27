@@ -153,7 +153,11 @@ public class VAlarmScribe extends ICalComponentScribe<VAlarm> {
 		if (!attachments.isEmpty()) {
 			Attachment firstAttachment = attachments.get(0);
 
+			//vCal's TYPE value has no "audio/" prefix, it is added when reading
 			String formatType = firstAttachment.getFormatType();
+			if (formatType != null && formatType.regionMatches(true, 0, "audio/", 0, 6)) {
+				formatType = formatType.substring(6);
+			}
 			aalarm.setParameter("TYPE", formatType);
 
 			byte[] data = firstAttachment.getData();
