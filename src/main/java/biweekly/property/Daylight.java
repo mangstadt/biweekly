@@ -85,8 +85,8 @@ public class Daylight extends ICalProperty {
 		super(original);
 		daylight = original.daylight;
 		offset = original.offset;
-		start = (original.start == null) ? null : new ICalDate(original.start);
-		end = (original.end == null) ? null : new ICalDate(original.end);
+		start = ICalDate.createOrNull(original.start);
+		end = ICalDate.createOrNull(original.end);
 		standardName = original.standardName;
 		daylightName = original.daylightName;
 	}

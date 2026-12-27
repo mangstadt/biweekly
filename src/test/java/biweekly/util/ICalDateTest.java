@@ -3,6 +3,7 @@ package biweekly.util;
 import static biweekly.util.TestUtils.date;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Date;
 
@@ -86,5 +87,17 @@ class ICalDateTest {
 	void truncate_time_for_dates() {
 		ICalDate date = new ICalDate(date(2014, 10, 1, 12, 0, 0), false);
 		assertEquals(date(2014, 10, 1, 0, 0, 0), date);
+	}
+
+	@Test
+	void createOrNull() {
+		ICalDate date = ICalDate.createOrNull(null);
+		assertNull(date);
+
+		date = ICalDate.createOrNull(date(2014, 10, 1, 12, 0, 0));
+		assertEquals(new ICalDate(date(2014, 10, 1, 12, 0, 0)), date);
+		
+		date = ICalDate.createOrNull(new ICalDate(date(2014, 10, 1, 12, 0, 0)));
+		assertEquals(new ICalDate(date(2014, 10, 1, 12, 0, 0)), date);
 	}
 }

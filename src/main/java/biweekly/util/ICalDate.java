@@ -113,6 +113,25 @@ public class ICalDate extends Date {
 	}
 
 	/**
+	 * Invokes {@link ICalDate(Date)} or returns null if the given date is null.
+	 * @param date the date (can be null)
+	 * @return the iCal date or null
+	 */
+	public static ICalDate createOrNull(Date date) {
+		return (date == null) ? null : new ICalDate(date);
+	}
+
+	/**
+	 * Invokes {@link ICalDate(ICalDate)} or returns null if the given date is
+	 * null.
+	 * @param date the date to copy (can be null)
+	 * @return the copy or null
+	 */
+	public static ICalDate createOrNull(ICalDate date) {
+		return (date == null) ? null : new ICalDate(date);
+	}
+
+	/**
 	 * Gets the raw date-time components of the value as read from the input
 	 * stream.
 	 * @return the raw date-time components or null if not set

@@ -53,12 +53,7 @@ public final class Period {
 	 * @param endDate the end date
 	 */
 	public Period(Date startDate, Date endDate) {
-		//@formatter:off
-		this(
-			(startDate == null) ? null : new ICalDate(startDate),
-			(endDate == null) ? null : new ICalDate(endDate)
-		);
-		//@formatter:on
+		this(ICalDate.createOrNull(startDate), ICalDate.createOrNull(endDate));
 	}
 
 	/**
@@ -78,12 +73,7 @@ public final class Period {
 	 * @param duration the length of time after the start date
 	 */
 	public Period(Date startDate, Duration duration) {
-		//@formatter:off
-		this(
-			(startDate == null) ? null : new ICalDate(startDate),
-			ICalDuration.ofTimeOrNull(duration)
-		);
-		//@formatter:on
+		this(ICalDate.createOrNull(startDate), ICalDuration.ofTimeOrNull(duration));
 	}
 
 	/**
@@ -92,12 +82,7 @@ public final class Period {
 	 * @param duration the length of time after the start date
 	 */
 	public Period(Date startDate, ICalDuration duration) {
-		//@formatter:off
-		this(
-			(startDate == null) ? null : new ICalDate(startDate),
-			duration
-		);
-		//@formatter:on
+		this(ICalDate.createOrNull(startDate), duration);
 	}
 
 	/**
@@ -125,8 +110,8 @@ public final class Period {
 	 * @param period the period to copy
 	 */
 	public Period(Period period) {
-		this.startDate = (period.startDate == null) ? null : new ICalDate(period.startDate);
-		this.endDate = (period.endDate == null) ? null : new ICalDate(period.endDate);
+		this.startDate = ICalDate.createOrNull(period.startDate);
+		this.endDate = ICalDate.createOrNull(period.endDate);
 		this.duration = period.duration;
 	}
 

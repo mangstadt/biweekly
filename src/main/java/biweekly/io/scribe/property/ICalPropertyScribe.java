@@ -651,7 +651,7 @@ public abstract class ICalPropertyScribe<T extends ICalProperty> {
 	 * @return the factory object
 	 */
 	protected static DateWriter date(Date date) {
-		return date((date == null) ? null : new ICalDate(date));
+		return date(ICalDate.createOrNull(date));
 	}
 
 	/**
@@ -664,7 +664,7 @@ public abstract class ICalPropertyScribe<T extends ICalProperty> {
 	}
 
 	protected static DateWriter date(Date date, ICalProperty property, WriteContext context) {
-		return date((date == null) ? null : new ICalDate(date), property, context);
+		return date(ICalDate.createOrNull(date), property, context);
 	}
 
 	protected static DateWriter date(ICalDate date, ICalProperty property, WriteContext context) {

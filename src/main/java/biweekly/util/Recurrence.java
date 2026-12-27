@@ -111,7 +111,7 @@ public final class Recurrence {
 	 * @return the date or null if not set
 	 */
 	public ICalDate getUntil() {
-		return (until == null) ? null : new ICalDate(until);
+		return ICalDate.createOrNull(until);
 	}
 
 	/**
@@ -344,7 +344,7 @@ public final class Recurrence {
 		 * @return this
 		 */
 		public Builder until(ICalDate until) {
-			this.until = (until == null) ? null : new ICalDate(until);
+			this.until = ICalDate.createOrNull(until);
 			return this;
 		}
 
