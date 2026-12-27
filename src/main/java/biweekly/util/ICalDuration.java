@@ -254,11 +254,11 @@ public class ICalDuration {
 		sb.append('P');
 
 		if (weeks > 0) {
-			sb.append(weeks).append("W").toString();
+			sb.append(weeks).append("W");
 		}
 
 		if (days > 0) {
-			sb.append(days).append("D").toString();
+			sb.append(days).append("D");
 		}
 
 		long totalSeconds = time.getSeconds();
