@@ -158,12 +158,41 @@ class AttendeeScribeTest extends ScribeTest<Attendee> {
 		sensei.assertWriteText(withName).run("");
 
 		sensei.assertWriteText(withNameEmail).version(V1_0).run(name + " <" + email + ">");
+		sensei.assertWriteText(new Attendee("Doe, Jane", email)).version(V1_0).run("Doe\\, Jane <" + email + ">");
 		sensei.assertWriteText(withNameEmail).version(V2_0_DEPRECATED).run("mailto:" + email);
 		sensei.assertWriteText(withNameEmail).version(V2_0).run("mailto:" + email);
 
 		sensei.assertWriteText(withNameEmailUri).version(V1_0).run(uri);
 		sensei.assertWriteText(withNameEmailUri).version(V2_0_DEPRECATED).run(uri);
 		sensei.assertWriteText(withNameEmailUri).version(V2_0).run(uri);
+	}
+
+	@Test
+	void parseText_escaped_name() {
+		sensei.assertParseText("Doe\\, Jane <" + email + ">").versions(V1_0).run(check("Doe, Jane", email, null));
+		sensei.assertParseText("R&D\\; Berlin <" + email + ">").versions(V1_0).run(check("R&D; Berlin", email, null));
+		sensei.assertParseText("back\\\\slash <" + email + ">").versions(V1_0).run(check("back\\slash", email, null));
+	}
+
+	@Test
+	void parseText_escaped_email() {
+		sensei.assertParseText("doe\\,jane@example.com").versions(V1_0).run(check(null, "doe,jane@example.com", null));
+		sensei.assertParseText(name + " <doe\\,jane@example.com>").versions(V1_0).run(check(name, "doe,jane@example.com", null));
+	}
+
+	@Test
+	void parseText_escaped_organizer() {
+		Sensei<Attendee>.ParseTextTest test = sensei.assertParseText("Doe\\, Jane <" + email + ">").versions(V1_0).param("ROLE", "ORGANIZER");
+		DataModelConversionException e = assertThrows(DataModelConversionException.class, test::run);
+		assertEquals(Arrays.asList(new Organizer("Doe, Jane", email)), e.getProperties());
+	}
+
+	@Test
+	void parseText_escaped_uri() {
+		String value = uri + "\\,jane";
+		sensei.assertParseText(value).versions(V1_0).dataType(ICalDataType.URL).run(check(null, null, value));
+		sensei.assertParseText(value).versions(V2_0_DEPRECATED, V2_0).run(check(null, null, value));
+		sensei.assertParseText("Doe\\, Jane <" + email + ">").versions(V1_0).dataType(ICalDataType.URL).run(check("Doe, Jane", email, null));
 	}
 
 	@Test

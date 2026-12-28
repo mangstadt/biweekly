@@ -246,14 +246,14 @@ public class AttendeeScribe extends ICalPropertyScribe<Attendee> {
 		if (bracketStart >= 0 && bracketEnd >= 0 && bracketStart < bracketEnd) {
 			String name = value.substring(0, bracketStart).trim();
 			String email = value.substring(bracketStart + 1, bracketEnd).trim();
-			return new Attendee(name, email);
+			return new Attendee(VObjectPropertyValues.unescape(name), VObjectPropertyValues.unescape(email));
 		}
 
 		if (dataType == ICalDataType.URL) {
 			return new Attendee(null, null, value);
 		}
 
-		return new Attendee(null, value);
+		return new Attendee(null, VObjectPropertyValues.unescape(value));
 	}
 
 	private Attendee parseTextV2(String value, ICalParameters parameters) {
