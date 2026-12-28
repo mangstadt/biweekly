@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import biweekly.component.VAlarm;
 import biweekly.component.VEvent;
+import biweekly.component.VTodo;
 import biweekly.io.DataModelConversionException;
 import biweekly.parameter.Related;
 import biweekly.property.Action;
@@ -228,6 +229,34 @@ class VAlarmScribeTest {
 			assertEquals(Arrays.asList(expected), e.getProperties());
 			assertEquals(Arrays.asList(), e.getComponents());
 		}
+	}
+
+	@Test
+	void checkForDataModelConversions_start_date_related_not_specified() {
+		VEvent parent = new VEvent();
+		parent.setDateStart(date);
+		VAlarm alarm = new VAlarm(Action.audio(), new Trigger(Duration.ofMinutes(-15), null));
+		DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, parent, V1_0));
+
+		AudioAlarm expected = new AudioAlarm();
+		expected.setStart(new Date(date.getTime() - Duration.ofMinutes(15).toMillis()));
+		assertNull(e.getOriginalProperty());
+		assertEquals(Arrays.asList(expected), e.getProperties());
+		assertEquals(Arrays.asList(), e.getComponents());
+	}
+
+	@Test
+	void checkForDataModelConversions_start_date_related_to_due_date() {
+		VTodo parent = new VTodo();
+		parent.setDateDue(date);
+		VAlarm alarm = new VAlarm(Action.audio(), new Trigger(Duration.ofMinutes(5), Related.END));
+		DataModelConversionException e = assertThrows(DataModelConversionException.class, () -> scribe.checkForDataModelConversions(alarm, parent, V1_0));
+
+		AudioAlarm expected = new AudioAlarm();
+		expected.setStart(new Date(date.getTime() + Duration.ofMinutes(5).toMillis()));
+		assertNull(e.getOriginalProperty());
+		assertEquals(Arrays.asList(expected), e.getProperties());
+		assertEquals(Arrays.asList(), e.getComponents());
 	}
 
 	@Test
