@@ -14,6 +14,7 @@ import biweekly.property.Action;
 import biweekly.property.Attachment;
 import biweekly.property.Attendee;
 import biweekly.property.AudioAlarm;
+import biweekly.property.DateDue;
 import biweekly.property.DateEnd;
 import biweekly.property.DateStart;
 import biweekly.property.Description;
@@ -236,11 +237,20 @@ public class VAlarmScribe extends ICalComponentScribe<VAlarm> {
 		}
 
 		Related related = trigger.getRelated();
+		if (related == null) {
+			//RFC 5545, section 3.2.14: START is the default
+			related = Related.START;
+		}
+
 		Date date = null;
 		if (related == Related.START) {
 			date = ValuedProperty.valueOf(parent.getProperty(DateStart.class));
 		} else if (related == Related.END) {
 			date = ValuedProperty.valueOf(parent.getProperty(DateEnd.class));
+			if (date == null) {
+				//to-dos use DUE instead of DTEND
+				date = ValuedProperty.valueOf(parent.getProperty(DateDue.class));
+			}
 			if (date == null) {
 				Date dateStart = ValuedProperty.valueOf(parent.getProperty(DateStart.class));
 				ICalDuration duration = ValuedProperty.valueOf(parent.getProperty(DurationProperty.class));
