@@ -85,17 +85,17 @@ public final class Recurrence {
 		interval = builder.interval;
 		count = builder.count;
 		until = builder.until;
-		bySecond = Collections.unmodifiableList(builder.bySecond);
-		byMinute = Collections.unmodifiableList(builder.byMinute);
-		byHour = Collections.unmodifiableList(builder.byHour);
-		byMonthDay = Collections.unmodifiableList(builder.byMonthDay);
-		byYearDay = Collections.unmodifiableList(builder.byYearDay);
-		byWeekNo = Collections.unmodifiableList(builder.byWeekNo);
-		byMonth = Collections.unmodifiableList(builder.byMonth);
-		bySetPos = Collections.unmodifiableList(builder.bySetPos);
-		byDay = Collections.unmodifiableList(builder.byDay);
+		bySecond = Collections.unmodifiableList(new ArrayList<>(builder.bySecond));
+		byMinute = Collections.unmodifiableList(new ArrayList<>(builder.byMinute));
+		byHour = Collections.unmodifiableList(new ArrayList<>(builder.byHour));
+		byMonthDay = Collections.unmodifiableList(new ArrayList<>(builder.byMonthDay));
+		byYearDay = Collections.unmodifiableList(new ArrayList<>(builder.byYearDay));
+		byWeekNo = Collections.unmodifiableList(new ArrayList<>(builder.byWeekNo));
+		byMonth = Collections.unmodifiableList(new ArrayList<>(builder.byMonth));
+		bySetPos = Collections.unmodifiableList(new ArrayList<>(builder.bySetPos));
+		byDay = Collections.unmodifiableList(new ArrayList<>(builder.byDay));
 		workweekStarts = builder.workweekStarts;
-		xrules = Collections.unmodifiableMap(builder.xrules.getMap());
+		xrules = Collections.unmodifiableMap(new HashMap<>(builder.xrules.getMap()));
 	}
 
 	/**

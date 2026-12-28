@@ -2,13 +2,18 @@ package biweekly.util;
 
 import static biweekly.util.TestUtils.assertIterator;
 import static biweekly.util.TestUtils.date;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TimeZone;
 
 import org.junit.jupiter.api.Test;
+
+import com.github.mangstadt.vinnie.LaciToken;
 
 import biweekly.util.com.google.ical.compat.javautil.DateIterator;
 
@@ -167,5 +172,45 @@ class RecurrenceTest {
 	void copy_xrule_is_mutable() {
 		Recurrence recur = new Recurrence.Builder(Frequency.WEEKLY).build();
 		new Recurrence.Builder(recur).xrule("NAME", "value").build();
+	}
+
+	@Test
+	void builder_reuse() {
+		Recurrence.Builder builder = new Recurrence.Builder(Frequency.HOURLY);
+		Recurrence recur1 = builder.bySecond(1).byMinute(1).byHour(1).byMonthDay(1).byYearDay(1).byWeekNo(1).byMonth(1).bySetPos(1).byDay(DayOfWeek.MONDAY).xrule("x-one", "1").build();
+		Recurrence recur2 = builder.bySecond(2).byMinute(2).byHour(2).byMonthDay(2).byYearDay(2).byWeekNo(2).byMonth(2).bySetPos(2).byDay(DayOfWeek.TUESDAY).xrule("x-two", "2").build();
+
+		assertEquals(Arrays.asList(1), recur1.getBySecond());
+		assertEquals(Arrays.asList(1, 2), recur2.getBySecond());
+
+		assertEquals(Arrays.asList(1), recur1.getByMinute());
+		assertEquals(Arrays.asList(1, 2), recur2.getByMinute());
+
+		assertEquals(Arrays.asList(1), recur1.getByHour());
+		assertEquals(Arrays.asList(1, 2), recur2.getByHour());
+
+		assertEquals(Arrays.asList(1), recur1.getByMonthDay());
+		assertEquals(Arrays.asList(1, 2), recur2.getByMonthDay());
+
+		assertEquals(Arrays.asList(1), recur1.getByYearDay());
+		assertEquals(Arrays.asList(1, 2), recur2.getByYearDay());
+
+		assertEquals(Arrays.asList(1), recur1.getByWeekNo());
+		assertEquals(Arrays.asList(1, 2), recur2.getByWeekNo());
+
+		assertEquals(Arrays.asList(1), recur1.getByMonth());
+		assertEquals(Arrays.asList(1, 2), recur2.getByMonth());
+
+		assertEquals(Arrays.asList(1), recur1.getBySetPos());
+		assertEquals(Arrays.asList(1, 2), recur2.getBySetPos());
+
+		assertEquals(Arrays.asList(new ByDay(DayOfWeek.MONDAY)), recur1.getByDay());
+		assertEquals(Arrays.asList(new ByDay(DayOfWeek.MONDAY), new ByDay(DayOfWeek.TUESDAY)), recur2.getByDay());
+
+		Map<LaciToken, List<String>> expected = new HashMap<>();
+		expected.put(new LaciToken("x-one"), Arrays.asList("1"));
+		assertEquals(expected, recur1.getXRules());
+		expected.put(new LaciToken("x-two"), Arrays.asList("2"));
+		assertEquals(expected, recur2.getXRules());
 	}
 }
