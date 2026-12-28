@@ -113,7 +113,8 @@ public class ICalDate extends Date {
 	}
 
 	/**
-	 * Invokes {@link ICalDate(Date)} or returns null if the given date is null.
+	 * Invokes {@link ICalDate#ICalDate(Date) ICalDate(Date)} constructor or
+	 * returns null if the given date is null.
 	 * @param date the date (can be null)
 	 * @return the iCal date or null
 	 */
@@ -122,8 +123,8 @@ public class ICalDate extends Date {
 	}
 
 	/**
-	 * Invokes {@link ICalDate(ICalDate)} or returns null if the given date is
-	 * null.
+	 * Invokes {@link ICalDate#ICalDate(ICalDate) ICalDate(ICalDate)}
+	 * constructor or returns null if the given date is null.
 	 * @param date the date to copy (can be null)
 	 * @return the copy or null
 	 */
