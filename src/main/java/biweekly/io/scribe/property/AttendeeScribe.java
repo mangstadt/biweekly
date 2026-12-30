@@ -17,6 +17,7 @@ import biweekly.parameter.Role;
 import biweekly.property.Attendee;
 import biweekly.property.Organizer;
 import biweekly.util.CopyOnModify;
+import biweekly.util.MailtoUri;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -305,16 +306,11 @@ public class AttendeeScribe extends ICalPropertyScribe<Attendee> {
 	}
 
 	private String parseEmailFromMailtoUri(String value) {
-		String mailtoScheme = "mailto";
-		int colon = value.indexOf(':');
-		if (colon == mailtoScheme.length()) {
-			String scheme = value.substring(0, colon);
-			if (mailtoScheme.equalsIgnoreCase(scheme)) {
-				return value.substring(colon + 1);
-			}
+		try {
+			return MailtoUri.parse(value).getContent();
+		} catch (IllegalArgumentException e) {
+			return null;
 		}
-
-		return null;
 	}
 
 	private Boolean parseAndRemoveRsvpParameter(ICalParameters parameters, String trueValue, String falseValue) {
@@ -356,7 +352,7 @@ public class AttendeeScribe extends ICalPropertyScribe<Attendee> {
 
 		default:
 			if (email != null) {
-				return "mailto:" + email;
+				return new MailtoUri(email).toString();
 			}
 			break;
 		}

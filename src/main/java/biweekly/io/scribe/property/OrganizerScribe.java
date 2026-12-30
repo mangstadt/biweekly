@@ -13,6 +13,7 @@ import biweekly.parameter.Role;
 import biweekly.property.Attendee;
 import biweekly.property.Organizer;
 import biweekly.util.CopyOnModify;
+import biweekly.util.MailtoUri;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -69,15 +70,9 @@ public class OrganizerScribe extends ICalPropertyScribe<Organizer> {
 
 		String uri = null;
 		String email = null;
-		int colon = value.indexOf(':');
-		if (colon == 6) {
-			String scheme = value.substring(0, colon);
-			if (scheme.equalsIgnoreCase("mailto")) {
-				email = value.substring(colon + 1);
-			} else {
-				uri = value;
-			}
-		} else {
+		try {
+			email = MailtoUri.parse(value).getContent();
+		} catch (IllegalArgumentException e) {
 			uri = value;
 		}
 
@@ -106,7 +101,7 @@ public class OrganizerScribe extends ICalPropertyScribe<Organizer> {
 
 		String email = property.getEmail();
 		if (email != null) {
-			return "mailto:" + email;
+			return new MailtoUri(email).toString();
 		}
 
 		return "";
