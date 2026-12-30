@@ -8,7 +8,10 @@ import biweekly.ICalDataType;
 import biweekly.ICalVersion;
 import biweekly.io.scribe.property.Sensei.Check;
 import biweekly.io.scribe.property.TextPropertyScribeTest.TextPropertyImpl;
+import biweekly.property.Source;
 import biweekly.property.TextProperty;
+import biweekly.property.TimezoneUrl;
+import biweekly.property.Url;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -51,6 +54,33 @@ class TextPropertyScribeTest extends ScribeTest<TextPropertyImpl> {
 	void writeText() {
 		sensei.assertWriteText(withValue).run("the\\;text");
 		sensei.assertWriteText(empty).run("");
+	}
+
+	@Test
+	void writeText_uri() {
+		String uri = "https://example.com/maps/@47.6,-122.3,15z;a=1";
+
+		new Sensei<>(new UrlScribe()).assertWriteText(new Url(uri)).run(uri);
+		new Sensei<>(new TimezoneUrlScribe()).assertWriteText(new TimezoneUrl(uri)).run(uri);
+		new Sensei<>(new SourceScribe()).assertWriteText(new Source(uri)).run(uri);
+
+		TextPropertyMarshallerImpl marshaller = new TextPropertyMarshallerImpl(ICalDataType.URI);
+		Sensei<TextPropertyImpl> sensei = new Sensei<>(marshaller);
+		sensei.assertWriteText(withValue).run(value);
+		sensei.assertWriteText(empty).run("");
+	}
+
+	/**
+	 * Files that contain escaped URIs, such as those made by earlier versions
+	 * of this library, are still read correctly.
+	 */
+	@Test
+	void parseText_uri() {
+		TextPropertyMarshallerImpl marshaller = new TextPropertyMarshallerImpl(ICalDataType.URI);
+		Sensei<TextPropertyImpl> sensei = new Sensei<>(marshaller);
+
+		sensei.assertParseText("the\\;text").run(has(value));
+		sensei.assertParseText(value).run(has(value));
 	}
 
 	@Test

@@ -53,11 +53,18 @@ public abstract class TextPropertyScribe<T extends TextProperty> extends ICalPro
 	@Override
 	protected String _writeText(T property, WriteContext context) {
 		String value = property.getValue();
-		if (value != null) {
-			return VObjectPropertyValues.escape(value);
+		if (value == null) {
+			return "";
 		}
 
-		return "";
+		/*
+		 * URIs must not be escaped (see RFC 5545, section 3.3.13).
+		 */
+		if (defaultDataType(context.getVersion()) == ICalDataType.URI) {
+			return value;
+		}
+
+		return VObjectPropertyValues.escape(value);
 	}
 
 	@Override
