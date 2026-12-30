@@ -73,7 +73,10 @@ class GeoTest {
 
 	@Test
 	void toDecimal() {
-		assertEquals(100.502777, Geo.toDecimal(100, 30, 10), 0.1);
+		assertEquals(100.502777, Geo.toDecimal(100, 30, 10), 0.000001);
+		assertEquals(-100.502777, Geo.toDecimal(-100, 30, 10), 0.000001);
+		assertEquals(-100.502777, Geo.toDecimal(100, -30, 10), 0.000001);
+		assertEquals(-100.502777, Geo.toDecimal(100, 30, -10), 0.000001);
 	}
 
 	@Test

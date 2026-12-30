@@ -111,14 +111,17 @@ public class Geo extends ICalProperty {
 
 	/**
 	 * Converts a coordinate in the degrees-minutes-seconds format into its
-	 * decimal equivalent.
+	 * decimal equivalent. If any of the parameters are negative, the entire
+	 * value is treated as negative.
 	 * @param degrees the degrees
 	 * @param minutes the minutes
 	 * @param seconds the seconds
 	 * @return the decimal value
 	 */
 	public static double toDecimal(int degrees, int minutes, int seconds) {
-		return degrees + (minutes / 60.0) + (seconds / 3600.0);
+		boolean negative = (degrees < 0 || minutes < 0 || seconds < 0);
+		int sign = negative ? -1 : 1;
+		return (Math.abs(degrees) + (Math.abs(minutes) / 60.0) + (Math.abs(seconds) / 3600.0)) * sign;
 	}
 
 	@Override
