@@ -118,7 +118,8 @@ public class Geo extends ICalProperty {
 	 * @return the decimal value
 	 */
 	public static double toDecimal(int degrees, int minutes, int seconds) {
-		return degrees + (minutes / 60.0) + (seconds / 3600.0);
+		int sign = (degrees < 0 || minutes < 0 || seconds < 0) ? -1 : 1;
+		return sign * (Math.abs(degrees) + (Math.abs(minutes) / 60.0) + (Math.abs(seconds) / 3600.0));
 	}
 
 	@Override
