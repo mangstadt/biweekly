@@ -69,6 +69,22 @@ class DateTimeComponentsTest {
 		assertToString("20130722", "2013-07-22", new DateTimeComponents(2013, 7, 22, 0, 0, 0, false), false);
 	}
 
+	@Test
+	void toString_padsEarlyYears() {
+		DateTimeComponents firstYear = DateTimeComponents.parse("00010102T030405Z");
+		assertToString("00010102T030405Z", "0001-01-02T03:04:05Z", firstYear, true);
+		assertEquals(firstYear, DateTimeComponents.parse(firstYear.toString()));
+
+		assertToString("09991231", "0999-12-31", new DateTimeComponents(999, 12, 31), false);
+		assertToString("10000102", "1000-01-02", new DateTimeComponents(1000, 1, 2), false);
+	}
+
+	@Test
+	void toString_retainsYearsOutsideFourDigitRange() {
+		assertToString("-11231", "-1-12-31", new DateTimeComponents(-1, 12, 31), false);
+		assertToString("100000102", "10000-01-02", new DateTimeComponents(10000, 1, 2), false);
+	}
+
 	private void assertToString(String expectedBasic, String expectedExtended, DateTimeComponents components, boolean includeTime) {
 		assertEquals(expectedBasic, components.toString(includeTime, false));
 		assertEquals(expectedExtended, components.toString(includeTime, true));

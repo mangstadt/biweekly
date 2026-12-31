@@ -347,7 +347,11 @@ public final class DateTimeComponents implements Comparable<DateTimeComponents>,
 		String z = utc ? "Z" : "";
 
 		StringBuilder sb = new StringBuilder();
-		sb.append(year).append(dash).append(nf.format(month)).append(dash).append(nf.format(date));
+		String yearText = Integer.toString(year);
+		if (year >= 0 && yearText.length() < 4) {
+			sb.append("000", 0, 4 - yearText.length());
+		}
+		sb.append(yearText).append(dash).append(nf.format(month)).append(dash).append(nf.format(date));
 		if (includeTime) {
 			sb.append("T").append(nf.format(hour)).append(colon).append(nf.format(minute)).append(colon).append(nf.format(second)).append(z);
 		}
