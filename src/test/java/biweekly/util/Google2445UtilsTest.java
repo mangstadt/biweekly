@@ -1,6 +1,7 @@
 package biweekly.util;
 
 import static biweekly.util.TestUtils.date;
+import static biweekly.util.TestUtils.each;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -16,7 +17,6 @@ import java.util.TimeZone;
 
 import org.junit.jupiter.api.Test;
 
-import biweekly.Biweekly;
 import biweekly.component.VEvent;
 import biweekly.property.ExceptionDates;
 import biweekly.property.ExceptionRule;
@@ -97,22 +97,14 @@ class Google2445UtilsTest {
 
 	@Test
 	void getDateIterator_start_date_and_until_have_no_time() {
-		//@formatter:off
-		String ical =
-		"BEGIN:VCALENDAR\r\n" +
-		"VERSION:2.0\r\n" +
-		"BEGIN:VEVENT\r\n" +
-		"DTSTART;VALUE=DATE:20160324\r\n" +
-		"RRULE:FREQ=DAILY;UNTIL=20160327\r\n" +
-		"END:VEVENT\r\n" +
-		"END:VCALENDAR\r\n";
-		//@formatter:on
-
 		TimeZone original = TimeZone.getDefault();
 		try {
-			for (String tzid : Arrays.asList("America/Los_Angeles", "America/St_Johns", "UTC", "Europe/Paris", "Asia/Beirut", "Pacific/Auckland")) {
+			for (String tzid : each("America/Los_Angeles", "America/St_Johns", "UTC", "Europe/Paris", "Asia/Beirut", "Pacific/Auckland")) {
 				TimeZone.setDefault(TimeZone.getTimeZone(tzid));
-				VEvent event = Biweekly.parse(ical).first().getEvents().get(0);
+
+				VEvent event = new VEvent();
+				event.setDateStart(date(2016, 3, 24), false);
+				event.setRecurrenceRule(new Recurrence.Builder(Frequency.DAILY).until(date(2016, 3, 27), false).build());
 
 				//@formatter:off
 				List<Date> expectedList = Arrays.asList(
@@ -134,7 +126,7 @@ class Google2445UtilsTest {
 	void getDateIterator_exrule_until_has_no_time() {
 		TimeZone original = TimeZone.getDefault();
 		try {
-			for (String tzid : Arrays.asList("America/Los_Angeles", "UTC", "Pacific/Auckland")) {
+			for (String tzid : each("America/Los_Angeles", "UTC", "Pacific/Auckland")) {
 				TimeZone.setDefault(TimeZone.getTimeZone(tzid));
 
 				VEvent event = new VEvent();
@@ -161,7 +153,7 @@ class Google2445UtilsTest {
 	void createRecurrenceIterable_start_date_and_until_have_no_time() {
 		TimeZone original = TimeZone.getDefault();
 		try {
-			for (String tzid : Arrays.asList("America/Los_Angeles", "UTC", "Pacific/Auckland")) {
+			for (String tzid : each("America/Los_Angeles", "UTC", "Pacific/Auckland")) {
 				TimeZone.setDefault(TimeZone.getTimeZone(tzid));
 
 				ICalDate start = new ICalDate(date(2016, 3, 4), false);
