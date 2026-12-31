@@ -16,10 +16,13 @@ import java.util.TimeZone;
 
 import org.junit.jupiter.api.Test;
 
+import biweekly.Biweekly;
 import biweekly.component.VEvent;
 import biweekly.property.ExceptionDates;
 import biweekly.property.ExceptionRule;
 import biweekly.property.RecurrenceDates;
+import biweekly.util.com.google.ical.compat.javautil.DateIteratorFactory;
+import biweekly.util.com.google.ical.iter.RecurrenceIterable;
 import biweekly.util.com.google.ical.values.DateTimeValueImpl;
 import biweekly.util.com.google.ical.values.DateValue;
 
@@ -90,6 +93,94 @@ class Google2445UtilsTest {
 		//@formatter:on
 
 		assertIteratorEquals(expectedList, Google2445Utils.getDateIterator(event, null));
+	}
+
+	@Test
+	void getDateIterator_start_date_and_until_have_no_time() {
+		//@formatter:off
+		String ical =
+		"BEGIN:VCALENDAR\r\n" +
+		"VERSION:2.0\r\n" +
+		"BEGIN:VEVENT\r\n" +
+		"DTSTART;VALUE=DATE:20160324\r\n" +
+		"RRULE:FREQ=DAILY;UNTIL=20160327\r\n" +
+		"END:VEVENT\r\n" +
+		"END:VCALENDAR\r\n";
+		//@formatter:on
+
+		TimeZone original = TimeZone.getDefault();
+		try {
+			for (String tzid : Arrays.asList("America/Los_Angeles", "America/St_Johns", "UTC", "Europe/Paris", "Asia/Beirut", "Pacific/Auckland")) {
+				TimeZone.setDefault(TimeZone.getTimeZone(tzid));
+				VEvent event = Biweekly.parse(ical).first().getEvents().get(0);
+
+				//@formatter:off
+				List<Date> expectedList = Arrays.asList(
+					date(2016, 3, 24),
+					date(2016, 3, 25),
+					date(2016, 3, 26),
+					date(2016, 3, 27)
+				);
+				//@formatter:on
+
+				assertIteratorEquals(expectedList, Google2445Utils.getDateIterator(event, null));
+			}
+		} finally {
+			TimeZone.setDefault(original);
+		}
+	}
+
+	@Test
+	void getDateIterator_exrule_until_has_no_time() {
+		TimeZone original = TimeZone.getDefault();
+		try {
+			for (String tzid : Arrays.asList("America/Los_Angeles", "UTC", "Pacific/Auckland")) {
+				TimeZone.setDefault(TimeZone.getTimeZone(tzid));
+
+				VEvent event = new VEvent();
+				event.setDateStart(date(2016, 3, 11), false);
+				event.setRecurrenceRule(new Recurrence.Builder(Frequency.DAILY).count(5).build());
+				event.addProperty(new ExceptionRule(new Recurrence.Builder(Frequency.DAILY).interval(3).until(date(2016, 3, 14), false).build()));
+
+				//@formatter:off
+				List<Date> expectedList = Arrays.asList(
+					date(2016, 3, 12),
+					date(2016, 3, 13),
+					date(2016, 3, 15)
+				);
+				//@formatter:on
+
+				assertIteratorEquals(expectedList, Google2445Utils.getDateIterator(event, null));
+			}
+		} finally {
+			TimeZone.setDefault(original);
+		}
+	}
+
+	@Test
+	void createRecurrenceIterable_start_date_and_until_have_no_time() {
+		TimeZone original = TimeZone.getDefault();
+		try {
+			for (String tzid : Arrays.asList("America/Los_Angeles", "UTC", "Pacific/Auckland")) {
+				TimeZone.setDefault(TimeZone.getTimeZone(tzid));
+
+				ICalDate start = new ICalDate(date(2016, 3, 4), false);
+				Recurrence recurrence = new Recurrence.Builder(Frequency.WEEKLY).until(date(2016, 3, 18), false).build();
+				RecurrenceIterable iterable = Google2445Utils.createRecurrenceIterable(recurrence, start, TimeZone.getDefault());
+
+				//@formatter:off
+				List<Date> expectedList = Arrays.asList(
+					date(2016, 3, 4),
+					date(2016, 3, 11),
+					date(2016, 3, 18)
+				);
+				//@formatter:on
+
+				assertIteratorEquals(expectedList, DateIteratorFactory.createDateIterator(iterable.iterator()));
+			}
+		} finally {
+			TimeZone.setDefault(original);
+		}
 	}
 
 	@Test

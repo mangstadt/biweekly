@@ -197,7 +197,7 @@ public final class Google2445Utils {
 	 */
 	public static RecurrenceIterator createRecurrenceIterator(Recurrence recurrence, ICalDate start, TimeZone timezone) {
 		DateValue startValue = convert(start, timezone);
-		return RecurrenceIteratorFactory.createRecurrenceIterator(recurrence, startValue, timezone);
+		return RecurrenceIteratorFactory.createRecurrenceIterator(convertUntil(recurrence, start), startValue, timezone);
 	}
 
 	/**
@@ -210,7 +210,34 @@ public final class Google2445Utils {
 	 */
 	public static RecurrenceIterable createRecurrenceIterable(Recurrence recurrence, ICalDate start, TimeZone timezone) {
 		DateValue startValue = convert(start, timezone);
-		return RecurrenceIteratorFactory.createRecurrenceIterable(recurrence, startValue, timezone);
+		return RecurrenceIteratorFactory.createRecurrenceIterable(convertUntil(recurrence, start), startValue, timezone);
+	}
+
+	/**
+	 * Adds a time to the UNTIL date of a recurrence if neither the start date
+	 * nor the UNTIL date have one.
+	 * @param recurrence the recurrence rule
+	 * @param start the start date
+	 * @return the recurrence rule to iterate over
+	 */
+	private static Recurrence convertUntil(Recurrence recurrence, ICalDate start) {
+		ICalDate until = recurrence.getUntil();
+		if (until == null || until.hasTime() || start.hasTime()) {
+			return recurrence;
+		}
+
+		/*
+		 * The iterator produces midnight local time for each date (see the
+		 * "convert" method), but treats an UNTIL value without a time as
+		 * midnight UTC. In timezones west of UTC, this is before the last date.
+		 *
+		 * Use noon because some daylight savings shifts occur at midnight.
+		 */
+		Calendar c = Calendar.getInstance(Locale.ROOT);
+		c.setTime(until);
+		c.set(Calendar.HOUR_OF_DAY, 12);
+
+		return new Recurrence.Builder(recurrence).until(c.getTime()).build();
 	}
 
 	/**
