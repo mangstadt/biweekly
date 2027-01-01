@@ -42,6 +42,7 @@ import biweekly.util.DateTimeComponents;
 import biweekly.util.ICalDate;
 import biweekly.util.ICalDateFormat;
 import biweekly.util.ListMultimap;
+import biweekly.util.StringUtils;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -799,6 +800,25 @@ public abstract class ICalPropertyScribe<T extends ICalProperty> {
 			ICalDateFormat format = extended ? ICalDateFormat.DATE_EXTENDED : ICalDateFormat.DATE_BASIC;
 			return format.format(date);
 		}
+	}
+
+	/**
+	 * Extracts the given URI's scheme-specific part if the URI is a "mailto"
+	 * URI.
+	 * @param uri the URI
+	 * @return the scheme-specific part or null if it's not a mailto URI
+	 */
+	protected static String parseMailto(String uri) {
+		return StringUtils.afterPrefixIgnoreCase(uri, "mailto:");
+	}
+
+	/**
+	 * Creates a "mailto" URI.
+	 * @param email the email
+	 * @return the URI string (e.g. "johndoe@example.com")
+	 */
+	protected static String writeMailto(String email) {
+		return "mailto:" + email;
 	}
 
 	/**

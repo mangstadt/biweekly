@@ -61,7 +61,7 @@ class ICalPropertyScribeTest extends ScribeTest<TestProperty> {
 	private final Date datetime = date(2013, 6, 11, 14, 43, 2);
 
 	public ICalPropertyScribeTest() {
-		super(new ICalPropertyMarshallerImpl());
+		super(new ICalPropertyScribeImpl());
 	}
 
 	@Test
@@ -145,6 +145,18 @@ class ICalPropertyScribeTest extends ScribeTest<TestProperty> {
 		String expected = "20130611T144302";
 		String actual = ICalPropertyScribe.date(datetime).tz(true, null).write();
 		assertEquals(expected, actual);
+	}
+
+	@Test
+	void parseMailto() {
+		assertNull(ICalPropertyScribe.parseMailto(""));
+		assertNull(ICalPropertyScribe.parseMailto("https://example.com"));
+		assertEquals("johndoe@example.com", ICalPropertyScribe.parseMailto("mailto:johndoe@example.com"));
+	}
+
+	@Test
+	public void writeMailto() {
+		assertEquals("mailto:johndoe@example.com", ICalPropertyScribe.writeMailto("johndoe@example.com"));
 	}
 
 	@Test
@@ -311,8 +323,8 @@ class ICalPropertyScribeTest extends ScribeTest<TestProperty> {
 		}
 	}
 
-	public static class ICalPropertyMarshallerImpl extends ICalPropertyScribe<TestProperty> {
-		private ICalPropertyMarshallerImpl() {
+	private static class ICalPropertyScribeImpl extends ICalPropertyScribe<TestProperty> {
+		private ICalPropertyScribeImpl() {
 			super(TestProperty.class, "TEST", ICalDataType.TEXT);
 		}
 
