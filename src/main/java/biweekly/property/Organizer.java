@@ -52,8 +52,7 @@ import biweekly.component.VTodo;
  * <pre class="brush:java">
  * VEvent event = new VEvent();
  * 
- * Organizer organizer = Organizer.email("johndoe@example.com");
- * organizer.setCommonName("John Doe");
+ * Organizer organizer = new Organizer("John Doe", "johndoe@example.com");
  * event.setOrganizer(organizer);
  * </pre>
  * @author Michael Angstadt
