@@ -88,7 +88,12 @@ public abstract class BinaryPropertyScribe<T extends BinaryProperty> extends ICa
 
 	@Override
 	protected T _parseText(String value, ICalDataType dataType, ICalParameters parameters, ParseContext context) {
-		value = VObjectPropertyValues.unescape(value);
+		/*
+		 * URI values are not escaped (RFC 5545 section 3.3.13).
+		 */
+		if (dataType != ICalDataType.URI && dataType != ICalDataType.URL) {
+			value = VObjectPropertyValues.unescape(value);
+		}
 
 		if (dataType == ICalDataType.BINARY || parameters.getEncoding() == Encoding.BASE64) {
 			return newInstanceFromBase64(value);

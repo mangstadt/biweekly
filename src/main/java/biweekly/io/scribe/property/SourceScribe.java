@@ -1,6 +1,5 @@
 package biweekly.io.scribe.property;
 
-import biweekly.ICalDataType;
 import biweekly.ICalVersion;
 import biweekly.property.Source;
 
@@ -33,9 +32,9 @@ import biweekly.property.Source;
  * Marshals {@link Source} properties.
  * @author Michael Angstadt
  */
-public class SourceScribe extends TextPropertyScribe<Source> {
+public class SourceScribe extends UriPropertyScribe<Source> {
 	public SourceScribe() {
-		super(Source.class, "SOURCE", ICalDataType.URI);
+		super(Source.class, "SOURCE");
 	}
 
 	@Override

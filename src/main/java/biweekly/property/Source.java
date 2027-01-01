@@ -44,7 +44,7 @@ package biweekly.property;
  * href="http://tools.ietf.org/html/draft-ietf-calext-extensions-01#page-8">draft-ietf-calext-extensions-01
  * p.8</a>
  */
-public class Source extends TextProperty {
+public class Source extends UriProperty {
 	/**
 	 * Creates a source property.
 	 * @param uri the URI (e.g. "http://example.com/holidays.ics")

@@ -42,7 +42,7 @@ package biweekly.property;
  * @see <a href="http://tools.ietf.org/html/rfc5545#page-106">RFC 5545 p.106</a>
  * @see <a href="http://tools.ietf.org/html/rfc2445#page-101">RFC 2445 p.101</a>
  */
-public class TimezoneUrl extends TextProperty {
+public class TimezoneUrl extends UriProperty {
 	/**
 	 * Creates a timezone URL property.
 	 * @param url the timezone URL (e.g.

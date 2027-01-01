@@ -56,7 +56,7 @@ import biweekly.ICalendar;
  * href="http://tools.ietf.org/html/draft-ietf-calext-extensions-01#page-6">draft-ietf-calext-extensions-01
  * p.6</a>
  */
-public class Url extends TextProperty {
+public class Url extends UriProperty {
 	/**
 	 * Creates a URL property.
 	 * @param url the URL (e.g. "http://example.com/resource.ics")

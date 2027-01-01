@@ -1,9 +1,9 @@
 package biweekly.property;
 
 import java.util.List;
-import java.util.Objects;
 
 import biweekly.parameter.Feature;
+import biweekly.util.DataUri;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -52,16 +52,13 @@ import biweekly.parameter.Feature;
  * href="http://tools.ietf.org/html/draft-ietf-calext-extensions-01#page-11">draft-ietf-calext-extensions-01
  * p.11</a>
  */
-public class Conference extends ICalProperty {
-	private String uri;
-	private String text;
-
+public class Conference extends UriProperty {
 	/**
 	 * Creates a conference property.
 	 * @param uri the uri
 	 */
 	public Conference(String uri) {
-		this.uri = uri;
+		super(uri);
 	}
 
 	/**
@@ -70,42 +67,16 @@ public class Conference extends ICalProperty {
 	 */
 	public Conference(Conference original) {
 		super(original);
-		uri = original.uri;
-		text = original.text;
 	}
 
 	/**
-	 * Gets the URI value of this property.
-	 * @return the URI value or null if not set
+	 * Creates a conference property with a plain-text value encoded as a data
+	 * URI.
+	 * @param value the value
+	 * @return the conference property
 	 */
-	public String getUri() {
-		return uri;
-	}
-
-	/**
-	 * Sets the value of this property to a URI.
-	 * @param uri the URI
-	 */
-	public void setUri(String uri) {
-		this.uri = uri;
-		text = null;
-	}
-
-	/**
-	 * Gets the plain text value of this property.
-	 * @return the plain text value or null if not set
-	 */
-	public String getText() {
-		return text;
-	}
-
-	/**
-	 * Sets the value of this property to a plain text value.
-	 * @param text the plain text value
-	 */
-	public void setText(String text) {
-		this.text = text;
-		uri = null;
+	public static Conference plainText(String value) {
+		return new Conference(new DataUri(value).toString());
 	}
 
 	/**
@@ -127,26 +98,32 @@ public class Conference extends ICalProperty {
 		super.setLabel(label);
 	}
 
+	/**
+	 * Attempts to parse this property's URI value as a plain-text data URI.
+	 * @return the plain-text value or null if it can't be parsed in that way
+	 */
+	public String getValueAsPlainText() {
+		if (value == null) {
+			return null;
+		}
+
+		try {
+			return DataUri.parse(value.toString()).getText();
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * Set's this property's URI value as a plain-text data URI.
+	 * @param text the text
+	 */
+	public void setValueAsPlainText(String text) {
+		setValue((text == null) ? null : new DataUri(text).toString());
+	}
+
 	@Override
 	public Conference copy() {
 		return new Conference(this);
-	}
-
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = super.hashCode();
-		result = prime * result + Objects.hash(text, uri);
-		return result;
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj) return true;
-		if (obj == null) return false;
-		if (!super.equals(obj)) return false;
-		if (getClass() != obj.getClass()) return false;
-		Conference other = (Conference) obj;
-		return Objects.equals(text, other.text) && Objects.equals(uri, other.uri);
 	}
 }

@@ -3,7 +3,6 @@ package biweekly.io.scribe.property;
 import java.util.EnumSet;
 import java.util.Set;
 
-import biweekly.ICalDataType;
 import biweekly.ICalVersion;
 import biweekly.property.TimezoneUrl;
 
@@ -36,9 +35,9 @@ import biweekly.property.TimezoneUrl;
  * Marshals {@link TimezoneUrl} properties.
  * @author Michael Angstadt
  */
-public class TimezoneUrlScribe extends TextPropertyScribe<TimezoneUrl> {
+public class TimezoneUrlScribe extends UriPropertyScribe<TimezoneUrl> {
 	public TimezoneUrlScribe() {
-		super(TimezoneUrl.class, "TZURL", ICalDataType.URI);
+		super(TimezoneUrl.class, "TZURL");
 	}
 
 	@Override

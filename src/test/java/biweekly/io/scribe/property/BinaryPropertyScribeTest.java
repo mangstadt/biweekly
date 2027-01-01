@@ -80,6 +80,7 @@ class BinaryPropertyScribeTest extends ScribeTest<BinaryProperty> {
 	@Test
 	void writeText() {
 		sensei.assertWriteText(withUrl).run(url);
+		sensei.assertWriteText(new BinaryProperty(url + ";")).run(url + ";"); //do not escape special chars in URLs
 		sensei.assertWriteText(withData).run(base64Data);
 		sensei.assertWriteText(empty).run("");
 	}
@@ -87,6 +88,7 @@ class BinaryPropertyScribeTest extends ScribeTest<BinaryProperty> {
 	@Test
 	void parseText() {
 		sensei.assertParseText(url).dataType(ICalDataType.URI).run(has(url));
+		sensei.assertParseText(url + "\\;").dataType(ICalDataType.URI).run(has(url + "\\;")); //do not unescape special chars in URLs
 
 		sensei.assertParseText(base64Data).dataType(ICalDataType.BINARY).run(has(data));
 		sensei.assertParseText(base64Data).dataType(ICalDataType.BINARY).param("ENCODING", "BASE64").run(has(data));

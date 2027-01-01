@@ -1,16 +1,7 @@
 package biweekly.io.scribe.property;
 
-import com.github.mangstadt.vinnie.io.VObjectPropertyValues;
-
-import biweekly.ICalDataType;
-import biweekly.io.CannotParseException;
-import biweekly.io.ParseContext;
-import biweekly.io.WriteContext;
-import biweekly.io.json.JCalValue;
-import biweekly.io.xml.XCalElement;
-import biweekly.parameter.ICalParameters;
+import biweekly.ICalVersion;
 import biweekly.property.Conference;
-import biweekly.util.DataUri;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -41,79 +32,13 @@ import biweekly.util.DataUri;
  * Marshals {@link Conference} properties.
  * @author Michael Angstadt
  */
-public class ConferenceScribe extends ICalPropertyScribe<Conference> {
+public class ConferenceScribe extends UriPropertyScribe<Conference> {
 	public ConferenceScribe() {
-		super(Conference.class, "CONFERENCE", ICalDataType.URI);
+		super(Conference.class, "CONFERENCE");
 	}
 
 	@Override
-	protected String _writeText(Conference property, WriteContext context) {
-		return write(property);
-	}
-
-	@Override
-	protected Conference _parseText(String value, ICalDataType dataType, ICalParameters parameters, ParseContext context) {
-		value = VObjectPropertyValues.unescape(value);
-		return parse(value);
-	}
-
-	@Override
-	protected void _writeXml(Conference property, XCalElement element, WriteContext context) {
-		element.append(ICalDataType.URI, write(property));
-	}
-
-	@Override
-	protected Conference _parseXml(XCalElement element, ICalParameters parameters, ParseContext context) {
-		String uri = element.first(ICalDataType.URI);
-		if (uri != null) {
-			return parse(uri);
-		}
-
-		throw missingXmlElements(ICalDataType.URI);
-	}
-
-	@Override
-	protected JCalValue _writeJson(Conference property, WriteContext context) {
-		return JCalValue.single(write(property));
-	}
-
-	@Override
-	protected Conference _parseJson(JCalValue value, ICalDataType dataType, ICalParameters parameters, ParseContext context) {
-		String uri = value.asSingle();
-		return parse(uri);
-	}
-
-	private static String write(Conference property) {
-		String uri = property.getUri();
-		if (uri != null) {
-			return uri;
-		}
-
-		String text = property.getText();
-		if (text != null) {
-			return new DataUri(text).toString();
-		}
-
-		return "";
-	}
-
-	private static Conference parse(String value) {
-		if (DataUri.hasDataScheme(value)) {
-			DataUri uri;
-			try {
-				uri = DataUri.parse(value);
-			} catch (IllegalArgumentException e) {
-				throw new CannotParseException(45, e.getMessage());
-			}
-
-			String text = uri.getText();
-			if (text != null) {
-				Conference property = new Conference((String) null);
-				property.setText(text);
-				return property;
-			}
-		}
-
+	protected Conference newInstance(String value, ICalVersion version) {
 		return new Conference(value);
 	}
 }

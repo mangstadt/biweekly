@@ -26,8 +26,7 @@ package biweekly.property;
  */
 
 /**
- * Represents a property whose value is a plain-text string. Note that this
- * includes both text and URI values.
+ * Represents a property whose value is a plain-text string.
  * @author Michael Angstadt
  */
 public class TextProperty extends ValuedProperty<String> {
