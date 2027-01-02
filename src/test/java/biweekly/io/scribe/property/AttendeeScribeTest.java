@@ -50,8 +50,9 @@ import biweekly.property.Organizer;
  * @author Michael Angstadt
  */
 class AttendeeScribeTest extends ScribeTest<Attendee> {
-	private final String name = "John Doe";
+	private final String name = "Doe, John";
 	private final String email = "jdoe@example.com";
+	private final String valueV1 = "Doe\\, John <jdoe@example.com>";
 	private final String uri = "http://example.com/jdoe";
 
 	private final Attendee empty = new Attendee(null, null);
@@ -157,7 +158,7 @@ class AttendeeScribeTest extends ScribeTest<Attendee> {
 		sensei.assertWriteText(empty).run("");
 		sensei.assertWriteText(withName).run("");
 
-		sensei.assertWriteText(withNameEmail).version(V1_0).run(name + " <" + email + ">");
+		sensei.assertWriteText(withNameEmail).version(V1_0).run(valueV1);
 		sensei.assertWriteText(withNameEmail).version(V2_0_DEPRECATED).run("mailto:" + email);
 		sensei.assertWriteText(withNameEmail).version(V2_0).run("mailto:" + email);
 
@@ -171,10 +172,10 @@ class AttendeeScribeTest extends ScribeTest<Attendee> {
 		sensei.assertParseText(uri).versions(V1_0).dataType(ICalDataType.URL).run(check(null, null, uri));
 		sensei.assertParseText(uri).versions(V1_0).run(check(null, uri, null));
 
-		sensei.assertParseText(name + " <" + email + ">").versions(V1_0).run(check(name, email, null));
-		sensei.assertParseText(name + " <" + email + ">").versions(V2_0_DEPRECATED, V2_0).run(check(null, null, name + " <" + email + ">"));
+		sensei.assertParseText(valueV1).versions(V1_0).run(check(name, email, null));
+		sensei.assertParseText(valueV1).versions(V2_0_DEPRECATED, V2_0).run(check(null, null, valueV1));
 
-		sensei.assertParseText(name + " <" + email + ">").param("STATUS", "ACCEPTED").versions(V1_0).run((property, context) -> {
+		sensei.assertParseText(valueV1).param("STATUS", "ACCEPTED").versions(V1_0).run((property, context) -> {
 			assertTrue(property.getParameters().isEmpty());
 			assertEquals(name, property.getCommonName());
 			assertEquals(email, property.getEmail());
@@ -190,10 +191,10 @@ class AttendeeScribeTest extends ScribeTest<Attendee> {
 			assertEquals(ParticipationStatus.ACCEPTED, property.getParticipationStatus());
 		});
 
-		sensei.assertParseText(name + " >" + email + "<").versions(V1_0).run(check(null, name + " >" + email + "<", null));
-		sensei.assertParseText(name + " >" + email + "<").versions(V1_0).dataType(ICalDataType.URL).run(check(null, null, name + " >" + email + "<"));
-		sensei.assertParseText(name + " <" + email).versions(V1_0).run(check(null, name + " <" + email, null));
-		sensei.assertParseText(name + email + ">").versions(V1_0).run(check(null, name + email + ">", null));
+		sensei.assertParseText("Doe\\, John >jdoe@example.com<").versions(V1_0).run(check(null, "Doe, John >jdoe@example.com<", null));
+		sensei.assertParseText("Doe\\, John >jdoe@example.com<").versions(V1_0).dataType(ICalDataType.URL).run(check(null, null, "Doe\\, John >jdoe@example.com<"));
+		sensei.assertParseText("Doe\\, John <jdoe@example.com").versions(V1_0).run(check(null, "Doe, John <jdoe@example.com", null));
+		sensei.assertParseText("Doe\\, John jdoe@example.com>").versions(V1_0).run(check(null, "Doe, John jdoe@example.com>", null));
 
 		sensei.assertParseText("mailto:" + email).versions(V1_0).run(check(null, "mailto:" + email, null));
 		sensei.assertParseText("mailto:" + email).param("CN", name).versions(V2_0_DEPRECATED, V2_0).run(check(name, email, null));
@@ -205,7 +206,7 @@ class AttendeeScribeTest extends ScribeTest<Attendee> {
 		sensei.assertParseText("http:" + email).param("CN", name).param("EMAIL", email).versions(V2_0_DEPRECATED, V2_0).run(check(name, email, "http:" + email));
 
 		{
-			Sensei<Attendee>.ParseTextTest test = sensei.assertParseText(name + " <" + email + ">").versions(V1_0).param("ROLE", "ORGANIZER").param("FOO", "bar");
+			Sensei<Attendee>.ParseTextTest test = sensei.assertParseText(valueV1).versions(V1_0).param("ROLE", "ORGANIZER").param("FOO", "bar");
 			DataModelConversionException e = assertThrows(DataModelConversionException.class, test::run);
 
 			Attendee expectedOriginal = new Attendee(name, email);
