@@ -1,5 +1,10 @@
 package biweekly.util;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
 /*
@@ -124,6 +129,29 @@ public final class StringUtils {
 	 */
 	public static String encodeBase64(byte[] data) {
 		return Base64.getEncoder().encodeToString(data);
+	}
+
+	/**
+	 * Encodes the given data in base64.
+	 * @param data the data
+	 * @return the base64 string
+	 * @throws IOException if there's a problem reading from the input stream
+	 */
+	public static String encodeBase64(InputStream data) throws IOException {
+		ByteArrayOutputStream base64Out = new ByteArrayOutputStream();
+		try (OutputStream out = Base64.getEncoder().wrap(base64Out)) {
+			transfer(data, out);
+		}
+
+		return new String(base64Out.toByteArray(), StandardCharsets.ISO_8859_1);
+	}
+
+	private static void transfer(InputStream in, OutputStream out) throws IOException {
+		byte[] buf = new byte[8192];
+		int read;
+		while ((read = in.read(buf)) != -1) {
+			out.write(buf, 0, read);
+		}
 	}
 
 	private StringUtils() {

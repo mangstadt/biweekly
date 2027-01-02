@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
@@ -86,6 +88,19 @@ class StringUtilsTest {
 	void encodeBase64() {
 		byte[] data = "test".getBytes(StandardCharsets.UTF_8);
 		String actual = StringUtils.encodeBase64(data);
+		String expected = "dGVzdA==";
+		assertEquals(expected, actual);
+	}
+
+	@Test
+	void encodeBase64_inputstream() throws Exception {
+		byte[] data = "test".getBytes(StandardCharsets.UTF_8);
+
+		String actual;
+		try (InputStream in = new ByteArrayInputStream(data)) {
+			actual = StringUtils.encodeBase64(in);
+		}
+
 		String expected = "dGVzdA==";
 		assertEquals(expected, actual);
 	}

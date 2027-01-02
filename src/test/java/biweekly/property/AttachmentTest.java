@@ -7,15 +7,18 @@ import static biweekly.util.TestUtils.assertValidate;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import java.nio.file.Files;
+import java.io.ByteArrayInputStream;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+
+import biweekly.property.BinaryProperty.InputStreamSupplier;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -52,19 +55,22 @@ class AttachmentTest {
 		assertEquals("image/png", property.getFormatType());
 		assertNull(property.getUri());
 		assertArrayEquals("data".getBytes(), property.getData());
+		assertNull(property.getDataSupplier());
 		assertNull(property.getContentId());
 
 		property = new Attachment("image/png", "uri");
 		assertEquals("image/png", property.getFormatType());
 		assertEquals("uri", property.getUri());
 		assertNull(property.getData());
+		assertNull(property.getDataSupplier());
 		assertNull(property.getContentId());
 
-		Path file = Paths.get("pom.xml");
+		Path file = Paths.get("image.png");
 		property = new Attachment("image/png", file);
 		assertEquals("image/png", property.getFormatType());
 		assertNull(property.getUri());
-		assertEquals(Files.size(file), property.getData().length);
+		assertNull(property.getData());
+		assertNotNull(property.getDataSupplier());
 		assertNull(property.getContentId());
 	}
 
@@ -76,30 +82,43 @@ class AttachmentTest {
 		assertEquals("image/png", property.getFormatType());
 		assertEquals("uri", property.getUri());
 		assertNull(property.getData());
+		assertNull(property.getDataSupplier());
 		assertNull(property.getContentId());
 
 		property.setData("data".getBytes());
 		assertEquals("image/png", property.getFormatType());
 		assertNull(property.getUri());
 		assertArrayEquals("data".getBytes(), property.getData());
+		assertNull(property.getDataSupplier());
+		assertNull(property.getContentId());
+
+		InputStreamSupplier dataSupplier = () -> new ByteArrayInputStream("data".getBytes());
+		property.setDataSupplier(dataSupplier);
+		assertEquals("image/png", property.getFormatType());
+		assertNull(property.getUri());
+		assertNull(property.getData());
+		assertEquals(dataSupplier, property.getDataSupplier());
 		assertNull(property.getContentId());
 
 		property.setContentId("contentID");
 		assertEquals("image/png", property.getFormatType());
 		assertNull(property.getUri());
 		assertNull(property.getData());
+		assertNull(property.getDataSupplier());
 		assertEquals("contentID", property.getContentId());
 
 		property.setFormatType("image/jpeg");
 		assertEquals("image/jpeg", property.getFormatType());
 		assertNull(property.getUri());
 		assertNull(property.getData());
+		assertNull(property.getDataSupplier());
 		assertEquals("contentID", property.getContentId());
 
 		property.setUri("uri");
 		assertEquals("image/jpeg", property.getFormatType());
 		assertEquals("uri", property.getUri());
 		assertNull(property.getData());
+		assertNull(property.getDataSupplier());
 		assertNull(property.getContentId());
 	}
 
@@ -112,6 +131,9 @@ class AttachmentTest {
 		assertValidate(attach).run();
 
 		attach = new Attachment(null, new byte[0]);
+		assertValidate(attach).run();
+
+		attach = new Attachment(null, () -> null);
 		assertValidate(attach).run();
 
 		attach = new Attachment(null, (byte[]) null);
@@ -128,6 +150,9 @@ class AttachmentTest {
 		assertFalse(property.toStringValues().isEmpty());
 
 		property = new Attachment("image/png", "data".getBytes());
+		assertFalse(property.toStringValues().isEmpty());
+
+		property = new Attachment("image/png", () -> null);
 		assertFalse(property.toStringValues().isEmpty());
 	}
 
@@ -173,6 +198,12 @@ class AttachmentTest {
 		properties.add(property);
 
 		property = new Attachment("image/png2", "data".getBytes());
+		properties.add(property);
+
+		property = new Attachment(null, () -> null);
+		properties.add(property);
+
+		property = new Attachment("image/png", () -> null);
 		properties.add(property);
 
 		property = new Attachment(null, (String) null);

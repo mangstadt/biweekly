@@ -3,6 +3,9 @@ package biweekly.io.scribe.property;
 import static biweekly.util.StringUtils.decodeBase64Lenient;
 import static biweekly.util.StringUtils.encodeBase64;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -16,6 +19,7 @@ import biweekly.io.CannotParseException;
 import biweekly.property.Action;
 import biweekly.property.Attachment;
 import biweekly.property.AudioAlarm;
+import biweekly.property.BinaryProperty.InputStreamSupplier;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -56,7 +60,7 @@ public class AudioAlarmScribe extends VCalAlarmPropertyScribe<AudioAlarm> {
 		if (property.getUri() != null) {
 			return ICalDataType.URL;
 		}
-		if (property.getData() != null) {
+		if (property.getData() != null || property.getDataSupplier() != null) {
 			return ICalDataType.BINARY;
 		}
 		if (property.getContentId() != null) {
@@ -76,6 +80,15 @@ public class AudioAlarmScribe extends VCalAlarmPropertyScribe<AudioAlarm> {
 		if (data != null) {
 			String base64Str = encodeBase64(data);
 			return Collections.singletonList(base64Str);
+		}
+
+		InputStreamSupplier dataSupplier = property.getDataSupplier();
+		if (dataSupplier != null) {
+			try (InputStream in = dataSupplier.get()) {
+				return Collections.singletonList(encodeBase64(in));
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
 		}
 
 		String contentId = property.getContentId();
@@ -124,24 +137,27 @@ public class AudioAlarmScribe extends VCalAlarmPropertyScribe<AudioAlarm> {
 	private static Attachment buildAttachment(AudioAlarm aalarm) {
 		String type = aalarm.getType();
 		String contentType = (type == null) ? null : "audio/" + type.toLowerCase(Locale.ROOT);
-		Attachment attach = new Attachment(contentType, (String) null);
+
+		InputStreamSupplier dataSupplier = aalarm.getDataSupplier();
+		if (dataSupplier != null) {
+			return new Attachment(contentType, dataSupplier);
+		}
 
 		byte[] data = aalarm.getData();
 		if (data != null) {
-			attach.setData(data);
-			return attach;
+			return new Attachment(contentType, data);
 		}
 
 		String contentId = aalarm.getContentId();
 		if (contentId != null) {
+			Attachment attach = new Attachment(contentType, (String) null);
 			attach.setContentId(contentId);
 			return attach;
 		}
 
 		String uri = aalarm.getUri();
 		if (uri != null) {
-			attach.setUri(uri);
-			return attach;
+			return new Attachment(contentType, uri);
 		}
 
 		return null;

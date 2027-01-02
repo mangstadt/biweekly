@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.io.ByteArrayInputStream;
+
 import org.junit.jupiter.api.Test;
 
 import biweekly.ICalDataType;
@@ -52,6 +54,7 @@ class AttachmentScribeTest extends ScribeTest<Attachment> {
 
 	private final Attachment withUrl = new Attachment(formatType, url);
 	private final Attachment withData = new Attachment(formatType, data);
+	private final Attachment withDataSupplier = new Attachment(formatType, () -> new ByteArrayInputStream(data));
 	private final Attachment withContentId = new Attachment(formatType, (String) null);
 	{
 		withContentId.setContentId(contentId);
@@ -87,6 +90,7 @@ class AttachmentScribeTest extends ScribeTest<Attachment> {
 	void writeText() {
 		sensei.assertWriteText(withUrl).run(url);
 		sensei.assertWriteText(withData).run(base64Data);
+		sensei.assertWriteText(withDataSupplier).run(base64Data);
 		sensei.assertWriteText(withContentId).version(V1_0).run('<' + contentId + '>');
 		sensei.assertWriteText(withContentId).version(V2_0_DEPRECATED).run("cid:" + contentId);
 		sensei.assertWriteText(withContentId).version(V2_0).run("cid:" + contentId);
@@ -116,6 +120,7 @@ class AttachmentScribeTest extends ScribeTest<Attachment> {
 	void writeXml() {
 		sensei.assertWriteXml(withUrl).run("<uri>" + url + "</uri>");
 		sensei.assertWriteXml(withData).run("<binary>" + base64Data + "</binary>");
+		sensei.assertWriteXml(withDataSupplier).run("<binary>" + base64Data + "</binary>");
 		sensei.assertWriteXml(withContentId).run("<uri>cid:" + contentId + "</uri>");
 		sensei.assertWriteXml(empty).run("<uri/>");
 	}
@@ -138,6 +143,7 @@ class AttachmentScribeTest extends ScribeTest<Attachment> {
 	void writeJson() {
 		sensei.assertWriteJson(withUrl).run(url);
 		sensei.assertWriteJson(withData).run(base64Data);
+		sensei.assertWriteJson(withDataSupplier).run(base64Data);
 		sensei.assertWriteJson(withContentId).run("cid:" + contentId);
 		sensei.assertWriteJson(empty).run("");
 	}

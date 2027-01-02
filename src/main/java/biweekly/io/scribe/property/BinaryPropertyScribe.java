@@ -3,6 +3,10 @@ package biweekly.io.scribe.property;
 import static biweekly.util.StringUtils.decodeBase64Lenient;
 import static biweekly.util.StringUtils.encodeBase64;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+
 import com.github.mangstadt.vinnie.io.VObjectPropertyValues;
 
 import biweekly.ICalDataType;
@@ -15,6 +19,7 @@ import biweekly.io.xml.XCalElement;
 import biweekly.parameter.Encoding;
 import biweekly.parameter.ICalParameters;
 import biweekly.property.BinaryProperty;
+import biweekly.property.BinaryProperty.InputStreamSupplier;
 import biweekly.util.CopyOnModify;
 
 /*
@@ -55,7 +60,7 @@ public abstract class BinaryPropertyScribe<T extends BinaryProperty> extends ICa
 	protected void _prepareParameters(T property, CopyOnModify<ICalParameters> parameters, WriteContext context) {
 		if (property.getUri() != null) {
 			parameters.modify().setEncoding(null);
-		} else if (property.getData() != null) {
+		} else if (property.getData() != null || property.getDataSupplier() != null) {
 			parameters.modify().setEncoding(Encoding.BASE64);
 		}
 	}
@@ -65,7 +70,7 @@ public abstract class BinaryPropertyScribe<T extends BinaryProperty> extends ICa
 		if (property.getUri() != null) {
 			return (version == ICalVersion.V1_0) ? ICalDataType.URL : ICalDataType.URI;
 		}
-		if (property.getData() != null) {
+		if (property.getData() != null || property.getDataSupplier() != null) {
 			return ICalDataType.BINARY;
 		}
 		return defaultDataType(version);
@@ -81,6 +86,15 @@ public abstract class BinaryPropertyScribe<T extends BinaryProperty> extends ICa
 		byte[] data = property.getData();
 		if (data != null) {
 			return encodeBase64(data);
+		}
+
+		InputStreamSupplier dataSupplier = property.getDataSupplier();
+		if (dataSupplier != null) {
+			try (InputStream in = dataSupplier.get()) {
+				return encodeBase64(in);
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
 		}
 
 		return "";
@@ -116,6 +130,16 @@ public abstract class BinaryPropertyScribe<T extends BinaryProperty> extends ICa
 			return;
 		}
 
+		InputStreamSupplier dataSupplier = property.getDataSupplier();
+		if (dataSupplier != null) {
+			try (InputStream in = dataSupplier.get()) {
+				element.append(ICalDataType.BINARY, encodeBase64(in));
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+			return;
+		}
+
 		element.append(defaultDataType(context.getVersion()), "");
 	}
 
@@ -144,6 +168,15 @@ public abstract class BinaryPropertyScribe<T extends BinaryProperty> extends ICa
 		byte[] data = property.getData();
 		if (data != null) {
 			return JCalValue.single(encodeBase64(data));
+		}
+
+		InputStreamSupplier dataSupplier = property.getDataSupplier();
+		if (dataSupplier != null) {
+			try (InputStream in = dataSupplier.get()) {
+				return JCalValue.single(encodeBase64(in));
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
 		}
 
 		return JCalValue.single("");

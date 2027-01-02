@@ -1,6 +1,5 @@
 package biweekly.property;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -60,25 +59,38 @@ import biweekly.parameter.Display;
  * image.setOnClickUri("http://example.com");
  * event.addImage(image);
  * </pre>
+ * 
  * @author Michael Angstadt
- * @see <a
- * href="http://tools.ietf.org/html/draft-ietf-calext-extensions-01#page-10">draft-ietf-calext-extensions-01
+ * @see <a href=
+ * "http://tools.ietf.org/html/draft-ietf-calext-extensions-01#page-10">draft-ietf-calext-extensions-01
  * p.10</a>
  */
 public class Image extends BinaryProperty {
 	/**
-	 * Creates a new attachment.
+	 * Creates a new image using data from a file. The file will not be read
+	 * until the property is serialized.
 	 * @param formatType the content-type of the data (e.g. "image/png")
-	 * @param file the file to attach
-	 * @throws IOException if there's a problem reading from the file
+	 * @param file the file
 	 */
-	public Image(String formatType, Path file) throws IOException {
+	public Image(String formatType, Path file) {
 		super(file);
 		setFormatType(formatType);
 	}
 
 	/**
-	 * Creates a new attachment.
+	 * Creates a new image using data from a data supplier. This allows the data
+	 * to be streamed during serialization instead of stored in memory like
+	 * {@link #Image(String, byte[])}.
+	 * @param formatType the content-type of the data (e.g. "image/png")
+	 * @param dataSupplier the data supplier
+	 */
+	public Image(String formatType, InputStreamSupplier dataSupplier) {
+		super(dataSupplier);
+		setFormatType(formatType);
+	}
+
+	/**
+	 * Creates a new image using data from a byte array.
 	 * @param formatType the content-type of the data (e.g. "image/png")
 	 * @param data the binary data
 	 */
@@ -88,7 +100,7 @@ public class Image extends BinaryProperty {
 	}
 
 	/**
-	 * Creates a new attachment.
+	 * Creates a new image with its value set to a URL.
 	 * @param formatType the content-type of the data (e.g. "image/png")
 	 * @param uri a URL pointing to the resource (e.g.
 	 * "http://example.com/image.png")

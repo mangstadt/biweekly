@@ -1,6 +1,5 @@
 package biweekly.property;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +61,7 @@ import biweekly.component.ICalComponent;
  * attach = new Attachment("image/png", "http://example.com/image.png");
  * event.addAttachment(attach);
  * </pre>
+ * 
  * @author Michael Angstadt
  * @see <a href="http://tools.ietf.org/html/rfc5545#page-80">RFC 5545 p.80-1</a>
  * @see <a href="http://tools.ietf.org/html/rfc2445#page-77">RFC 2445 p.77-8</a>
@@ -71,18 +71,30 @@ public class Attachment extends BinaryProperty {
 	private String contentId;
 
 	/**
-	 * Creates a new attachment.
+	 * Creates a new attachment using data from a file. The file will not be
+	 * read until the property is serialized.
 	 * @param formatType the content-type of the data (e.g. "image/png")
 	 * @param file the file to attach
-	 * @throws IOException if there's a problem reading from the file
 	 */
-	public Attachment(String formatType, Path file) throws IOException {
+	public Attachment(String formatType, Path file) {
 		super(file);
 		setFormatType(formatType);
 	}
 
 	/**
-	 * Creates a new attachment.
+	 * Creates a new attachment using data from a data supplier. This allows the
+	 * data to be streamed during serialization instead of stored in memory like
+	 * {@link #Attachment(String, byte[])}.
+	 * @param formatType the content-type of the data (e.g. "image/png")
+	 * @param dataSupplier the data supplier
+	 */
+	public Attachment(String formatType, InputStreamSupplier dataSupplier) {
+		super(dataSupplier);
+		setFormatType(formatType);
+	}
+
+	/**
+	 * Creates a new attachment using data from a byte array.
 	 * @param formatType the content-type of the data (e.g. "image/png")
 	 * @param data the binary data
 	 */
@@ -92,7 +104,7 @@ public class Attachment extends BinaryProperty {
 	}
 
 	/**
-	 * Creates a new attachment.
+	 * Creates a new attachment with its value set to a URL.
 	 * @param formatType the content-type of the data (e.g. "image/png")
 	 * @param uri a URL pointing to the resource (e.g.
 	 * "http://example.com/image.png")
@@ -112,6 +124,12 @@ public class Attachment extends BinaryProperty {
 	}
 
 	@Override
+	public void setDataSupplier(InputStreamSupplier dataSupplier) {
+		super.setDataSupplier(dataSupplier);
+		contentId = null;
+	}
+
+	@Override
 	public void setData(byte[] data) {
 		super.setData(data);
 		contentId = null;
@@ -124,7 +142,7 @@ public class Attachment extends BinaryProperty {
 	}
 
 	/**
-	 * Sets the content ID.
+	 * Gets the content ID.
 	 * @return the content ID or null if not set
 	 */
 	public String getContentId() {
@@ -132,18 +150,19 @@ public class Attachment extends BinaryProperty {
 	}
 
 	/**
-	 * Sets the content ID.
+	 * Sets the property's value to a content ID.
 	 * @param contentId the content ID
 	 */
 	public void setContentId(String contentId) {
 		this.contentId = contentId;
 		uri = null;
 		data = null;
+		dataSupplier = null;
 	}
 
 	@Override
 	protected void validate(List<ICalComponent> components, ICalVersion version, List<ValidationWarning> warnings) {
-		if (uri == null && data == null && contentId == null) {
+		if (uri == null && data == null && dataSupplier == null && contentId == null) {
 			warnings.add(new ValidationWarning(26));
 		}
 	}

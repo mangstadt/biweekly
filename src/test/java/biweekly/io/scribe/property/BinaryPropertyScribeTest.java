@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.io.ByteArrayInputStream;
+
 import org.junit.jupiter.api.Test;
 
 import biweekly.ICalDataType;
@@ -52,6 +54,10 @@ class BinaryPropertyScribeTest extends ScribeTest<BinaryProperty> {
 	{
 		withUrl.setFormatType(formatType);
 	}
+	private final BinaryProperty withDataSupplier = new BinaryProperty(() -> new ByteArrayInputStream(data));
+	{
+		withDataSupplier.setFormatType(formatType);
+	}
 	private final BinaryProperty withData = new BinaryProperty(data);
 	{
 		withData.setFormatType(formatType);
@@ -82,6 +88,7 @@ class BinaryPropertyScribeTest extends ScribeTest<BinaryProperty> {
 		sensei.assertWriteText(withUrl).run(url);
 		sensei.assertWriteText(new BinaryProperty(url + ";")).run(url + ";"); //do not escape special chars in URLs
 		sensei.assertWriteText(withData).run(base64Data);
+		sensei.assertWriteText(withDataSupplier).run(base64Data);
 		sensei.assertWriteText(empty).run("");
 	}
 
@@ -110,6 +117,7 @@ class BinaryPropertyScribeTest extends ScribeTest<BinaryProperty> {
 	void writeXml() {
 		sensei.assertWriteXml(withUrl).run("<uri>" + url + "</uri>");
 		sensei.assertWriteXml(withData).run("<binary>" + base64Data + "</binary>");
+		sensei.assertWriteXml(withDataSupplier).run("<binary>" + base64Data + "</binary>");
 		sensei.assertWriteXml(empty).run("<uri/>");
 	}
 
@@ -128,6 +136,7 @@ class BinaryPropertyScribeTest extends ScribeTest<BinaryProperty> {
 	void writeJson() {
 		sensei.assertWriteJson(withUrl).run(url);
 		sensei.assertWriteJson(withData).run(base64Data);
+		sensei.assertWriteJson(withDataSupplier).run(base64Data);
 		sensei.assertWriteJson(empty).run("");
 	}
 

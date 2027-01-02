@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import biweekly.component.VAlarm;
+import biweekly.property.BinaryProperty.InputStreamSupplier;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -42,6 +43,7 @@ public class AudioAlarm extends VCalAlarmProperty {
 	private String contentId;
 	private String uri;
 	private byte[] data;
+	private InputStreamSupplier dataSupplier;
 
 	public AudioAlarm() {
 		//empty
@@ -64,8 +66,9 @@ public class AudioAlarm extends VCalAlarmProperty {
 
 	public void setContentId(String contentId) {
 		this.contentId = contentId;
-		this.uri = null;
-		this.data = null;
+		uri = null;
+		data = null;
+		dataSupplier = null;
 	}
 
 	public String getUri() {
@@ -73,9 +76,10 @@ public class AudioAlarm extends VCalAlarmProperty {
 	}
 
 	public void setUri(String uri) {
+		contentId = null;
 		this.uri = uri;
-		this.contentId = null;
-		this.data = null;
+		data = null;
+		dataSupplier = null;
 	}
 
 	public byte[] getData() {
@@ -83,9 +87,21 @@ public class AudioAlarm extends VCalAlarmProperty {
 	}
 
 	public void setData(byte[] data) {
+		contentId = null;
+		uri = null;
 		this.data = data;
-		this.uri = null;
-		this.contentId = null;
+		dataSupplier = null;
+	}
+
+	public InputStreamSupplier getDataSupplier() {
+		return dataSupplier;
+	}
+
+	public void setData(InputStreamSupplier dataSupplier) {
+		contentId = null;
+		uri = null;
+		data = null;
+		this.dataSupplier = dataSupplier;
 	}
 
 	public String getType() {
@@ -99,6 +115,7 @@ public class AudioAlarm extends VCalAlarmProperty {
 	@Override
 	protected Map<String, Object> toStringValues() {
 		Map<String, Object> values = super.toStringValues();
+		values.put("dataSupplier", (dataSupplier == null) ? "null" : "set");
 		values.put("data", (data == null) ? "null" : "length: " + data.length);
 		values.put("uri", uri);
 		values.put("contentId", contentId);
@@ -115,7 +132,7 @@ public class AudioAlarm extends VCalAlarmProperty {
 		final int prime = 31;
 		int result = super.hashCode();
 		result = prime * result + Arrays.hashCode(data);
-		result = prime * result + Objects.hash(contentId, uri);
+		result = prime * result + Objects.hash(contentId, dataSupplier, uri);
 		return result;
 	}
 
@@ -126,6 +143,6 @@ public class AudioAlarm extends VCalAlarmProperty {
 		if (!super.equals(obj)) return false;
 		if (getClass() != obj.getClass()) return false;
 		AudioAlarm other = (AudioAlarm) obj;
-		return Objects.equals(contentId, other.contentId) && Arrays.equals(data, other.data) && Objects.equals(uri, other.uri);
+		return Objects.equals(contentId, other.contentId) && Arrays.equals(data, other.data) && Objects.equals(dataSupplier, other.dataSupplier) && Objects.equals(uri, other.uri);
 	}
 }

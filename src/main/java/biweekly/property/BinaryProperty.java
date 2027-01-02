@@ -1,6 +1,9 @@
 package biweekly.property;
 
+import java.io.BufferedInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -11,7 +14,6 @@ import java.util.Objects;
 import biweekly.ICalVersion;
 import biweekly.ValidationWarning;
 import biweekly.component.ICalComponent;
-import biweekly.util.Gobble;
 
 /*
  Copyright (c) 2013-2024, Michael Angstadt
@@ -43,20 +45,31 @@ import biweekly.util.Gobble;
  * @author Michael Angstadt
  */
 public class BinaryProperty extends ICalProperty {
+	protected InputStreamSupplier dataSupplier;
 	protected byte[] data;
 	protected String uri;
 
 	/**
-	 * Creates a new binary property.
+	 * Creates a new binary property, setting its value to the contents of the
+	 * given file. The file will not be read until the property is serialized.
 	 * @param file a file containing the binary data
-	 * @throws IOException if there's a problem reading from the file
 	 */
-	public BinaryProperty(Path file) throws IOException {
-		this.data = new Gobble(file).asByteArray();
+	public BinaryProperty(Path file) {
+		this(() -> new BufferedInputStream(Files.newInputStream(file)));
 	}
 
 	/**
-	 * Creates a new binary property.
+	 * Creates a new binary property, setting its value to the given data
+	 * supplier. This allows the data to be streamed during serialization
+	 * instead of stored in memory like {@link #BinaryProperty(byte[])}.
+	 * @param dataSupplier the data supplier
+	 */
+	public BinaryProperty(InputStreamSupplier dataSupplier) {
+		this.dataSupplier = dataSupplier;
+	}
+
+	/**
+	 * Creates a new binary property, setting its value to the given byte array.
 	 * @param data the binary data
 	 */
 	public BinaryProperty(byte[] data) {
@@ -64,9 +77,9 @@ public class BinaryProperty extends ICalProperty {
 	}
 
 	/**
-	 * Creates a new binary property.
+	 * Creates a new binary property, setting its value to a URI.
 	 * @param uri a URL pointing to the resource (e.g.
-	 * "http://example.com/image.png")
+	 * "https://example.com/image.png")
 	 */
 	public BinaryProperty(String uri) {
 		this.uri = uri;
@@ -78,8 +91,27 @@ public class BinaryProperty extends ICalProperty {
 	 */
 	public BinaryProperty(BinaryProperty original) {
 		super(original);
+		dataSupplier = original.dataSupplier;
 		data = (original.data == null) ? null : original.data.clone();
 		uri = original.uri;
+	}
+
+	/**
+	 * Gets the property's binary data.
+	 * @return the data supplier
+	 */
+	public InputStreamSupplier getDataSupplier() {
+		return dataSupplier;
+	}
+
+	/**
+	 * Sets the property's value to a data supplier.
+	 * @param dataSupplier the data supplier
+	 */
+	public void setDataSupplier(InputStreamSupplier dataSupplier) {
+		this.dataSupplier = dataSupplier;
+		data = null;
+		uri = null;
 	}
 
 	/**
@@ -91,10 +123,11 @@ public class BinaryProperty extends ICalProperty {
 	}
 
 	/**
-	 * Sets the property's binary data.
+	 * Sets the property's value to a byte array.
 	 * @param data the binary data
 	 */
 	public void setData(byte[] data) {
+		dataSupplier = null;
 		this.data = data;
 		uri = null;
 	}
@@ -108,12 +141,13 @@ public class BinaryProperty extends ICalProperty {
 	}
 
 	/**
-	 * Sets the property's URI.
+	 * Sets the property's value to a URI.
 	 * @param uri the URI (e.g. "http://example.com/image.png")
 	 */
 	public void setUri(String uri) {
-		this.uri = uri;
+		dataSupplier = null;
 		data = null;
+		this.uri = uri;
 	}
 
 	@Override
@@ -128,7 +162,7 @@ public class BinaryProperty extends ICalProperty {
 
 	@Override
 	protected void validate(List<ICalComponent> components, ICalVersion version, List<ValidationWarning> warnings) {
-		if (uri == null && data == null) {
+		if (uri == null && data == null && dataSupplier == null) {
 			warnings.add(new ValidationWarning(26));
 		}
 	}
@@ -136,6 +170,7 @@ public class BinaryProperty extends ICalProperty {
 	@Override
 	protected Map<String, Object> toStringValues() {
 		Map<String, Object> values = new LinkedHashMap<>();
+		values.put("dataSupplier", (dataSupplier == null) ? "null" : "set");
 		values.put("data", (data == null) ? "null" : "length: " + data.length);
 		values.put("uri", uri);
 		return values;
@@ -146,7 +181,7 @@ public class BinaryProperty extends ICalProperty {
 		final int prime = 31;
 		int result = super.hashCode();
 		result = prime * result + Arrays.hashCode(data);
-		result = prime * result + Objects.hash(uri);
+		result = prime * result + Objects.hash(dataSupplier, uri);
 		return result;
 	}
 
@@ -157,6 +192,11 @@ public class BinaryProperty extends ICalProperty {
 		if (!super.equals(obj)) return false;
 		if (getClass() != obj.getClass()) return false;
 		BinaryProperty other = (BinaryProperty) obj;
-		return Arrays.equals(data, other.data) && Objects.equals(uri, other.uri);
+		return Arrays.equals(data, other.data) && Objects.equals(dataSupplier, other.dataSupplier) && Objects.equals(uri, other.uri);
+	}
+
+	@FunctionalInterface
+	public interface InputStreamSupplier {
+		InputStream get() throws IOException;
 	}
 }
